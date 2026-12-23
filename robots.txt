@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hadafikw.github.io/sitemap.xml
