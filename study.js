@@ -1,0 +1,158 @@
+// Study features: exam countdown, study plan, daily streak, mistakes, badges, challenges and the result picture.
+// Loaded before the main script in index.html and uses its helpers (state, T, esc, render...). Everything is saved in state.more, on the device only.
+const SITE='https://hadafikw.github.io/';
+let vs=null; // challenge opened from a link: {k, q: question ids, n: name, s: score, t: total, r: true when it answers my challenge, m: my score}
+const okMore=new WeakSet();
+// The saved data can come from a backup file or an old link, so its shape is checked once before use.
+function more(){
+  const O=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},A=v=>Array.isArray(v)?v:[],N=v=>Number.isFinite(v)&&v>=0?Math.floor(v):0,day=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(dayN(v));
+  if(okMore.has(state.more))return state.more;
+  const m=O(state.more),s=O(m.streak),t=O(m.today),x={exams:{},done:{},wrong:{},badges:{},subs:{},over90:N(m.over90),streak:{n:N(s.n),best:N(s.best),days:A(s.days).filter(day).slice(-60)},today:{day:day(t.day)?t.day:'',ids:A(t.ids).filter(v=>typeof v==='string'&&TASK_ID.test(v))}};
+  for(const [id] of FSUB){if(day(O(m.exams)[id]))x.exams[id]=m.exams[id];if(O(m.subs)[id])x.subs[id]=1}
+  for(const k in O(m.done))if(TASK_ID.test(k)&&day(m.done[k]))x.done[k]=m.done[k];
+  if(typeof QUIZ!=='undefined')for(const k in O(m.wrong))if(Object.hasOwn(QUIZ,k))x.wrong[k]=A(m.wrong[k]).filter(v=>typeof v==='string'&&/^[a-z0-9]+$/.test(v));
+  for(const b of BADGES)if(O(m.badges)[b[0]])x.badges[b[0]]=1;
+  okMore.add(x);return state.more=x}
+
+/* Days: kept as local calendar dates, so a day ends at midnight on the student's own clock. */
+const TASK_ID=/^(arabic|english|math|science|social|islamic):[a-z]+$/;
+function dayStr(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dayN(s){const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5}
+function dayName(n,o={weekday:'long'}){return new Date(n*864e5).toLocaleDateString(T('ar-u-nu-latn','en'),{...o,timeZone:'UTC'})}
+function days(n){return T(n===1?'يوم واحد':n===2?'يومين':n<=10?n+' أيام':n+' يوم',n===1?'1 day':n+' days')}
+function subOf(id){return FSUB.find(x=>x[0]===id)}
+function kName(k){return tr(subOf(k.slice(1))[1])+' · '+tr('الصف '+k[0])}
+function myGrade(){return((state.profile&&state.profile.grade||'').match(/[6-9]/)||[])[0]||''}
+
+/* Question ids: a short code of the text, so links and saved mistakes survive changes in question order. */
+function qid(x){let h=2166136261;for(const c of x[0]+'|'+x[1][0])h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)}
+function byIds(k,ids){const m=new Map(QUIZ[k].q.map(x=>[qid(x),x]));return[...new Set(ids)].map(i=>m.get(i)).filter(Boolean)}
+
+/* Badges */
+const BADGES=[['perfect','🎯','أول 100%','First 100%','جاوب اختبار كامل صح','Get a full quiz right'],['week','🔥','أسبوع كامل','Full week','7 أيام ورا بعض','7 days in a row'],['win','⚔️','فوز بتحدي','Challenge won','اكسر نتيجة رفيجك','Beat a friend’s score'],['goal','📈','وصلت هدفك','Goal reached','كمّل موادك بمعدل هدفك','Finish with your goal average'],['all','📚','كل المواد','All subjects','اختبر نفسك بالمواد الست','Take a quiz in all six subjects'],['ninety','👑','عشرة فوق 90','Ten above 90','10 اختبارات بنسبة 90% وأكثر','10 quizzes at 90% or more']];
+function award(id){const m=more();if(m.badges[id])return;m.badges[id]=1;const b=BADGES.find(x=>x[0]===id);toast('🏅 '+T('وسام جديد: ','New badge: ')+T(b[2],b[3]))}
+function checkGoal(){const n=nums();if(plan().subjects.length&&n.remaining===0&&n.final>=state.target-1e-9&&!more().badges.goal){award('goal');save()}}
+
+/* Streak */
+function streakNow(){const s=more().streak,l=s.days[s.days.length-1];return l&&dayN(dayStr())-dayN(l)<=1?s.n:0}
+function dailyDone(){const d=more().streak.days;return d[d.length-1]===dayStr()}
+function addDay(){if(dailyDone())return;const s=more().streak;s.n=streakNow()+1;s.best=Math.max(s.best,s.n);s.days=[...s.days,dayStr()].slice(-60);if(s.n>=7)award('week')}
+function startDaily(){const g=myGrade(),ks=shuffled(FSUB.map(x=>g+x[0]).filter(k=>QUIZ[k])).slice(0,5);launchQuiz(ks[0],ks.map(k=>[shuffled(QUIZ[k].q.filter(x=>!x[3]))[0],k]),{mode:'daily'})}
+function startReview(k){launchQuiz(k,shuffled(byIds(k,more().wrong[k]||[])).slice(0,QUIZ_LEN).sort((a,b)=>(b[3]||0)-(a[3]||0)).map(x=>[x,k]),{mode:'review'})}
+
+/* Called once when a quiz is finished */
+function quizFinished(){
+  const m=more(),z=quiz,ok=z.items.filter(x=>x.pick===x.right).length,pc=ok/z.items.length*100;
+  for(const x of z.items){const w=new Set(m.wrong[x.k]||[]),id=qid(x.raw);x.pick===x.right?w.delete(id):w.add(id);m.wrong[x.k]=[...w]}
+  if(z.mode==='daily')addDay();
+  if(!z.mode||z.mode==='vs'){const s=z.k.slice(1);m.subs[s]=1;if(z.k[0]===myGrade()&&coming().some(x=>x[0]===s))setDone(s+':quiz',true);
+    if(!z.again){if(ok===z.items.length)award('perfect');if(pc>=90&&++m.over90>=10)award('ninety')}
+    if(FSUB.every(x=>m.subs[x[0]]))award('all')}
+  if(z.mode==='vs'&&pc>z.vs.s/z.vs.t*100+1e-9)award('win');
+  save()}
+
+/* Exam dates and the study plan */
+const STEPS=[['read','اقرأ أهم الدروس','Read the key lessons'],['solve','حل المذكرة','Solve the booklet'],['quiz','اختبر نفسك','Test yourself'],['last','مراجعة أخيرة','Final review']];
+function coming(){const t=dayN(dayStr());return FSUB.map(x=>[x[0],more().exams[x[0]]]).filter(x=>x[1]&&dayN(x[1])>=t).map(x=>[x[0],dayN(x[1])-t]).sort((a,b)=>a[1]-b[1])}
+function setDone(id,v){const m=more();if(v)m.done[id]=m.done[id]||dayStr();else delete m.done[id]}
+// Tasks go to the earliest exams first, with the smallest daily load that still finishes each subject the day before its exam. The final review is always on that last day.
+function spread(ex,skip){
+  const steps=ex.flatMap(([s,d])=>STEPS.slice(0,3).map(p=>[s+':'+p[0],d-1])).filter(x=>!skip(x[0]));let out;
+  for(let cap=1;;cap++){out={};let late=false;steps.forEach(([id,end],i)=>{const d=Math.floor(i/cap);if(d>end)late=true;(out[d]=out[d]||[]).push(id)});if(!late||cap>steps.length)break}
+  for(const [s,d] of ex)if(!skip(s+':last'))(out[d-1]=out[d-1]||[]).push(s+':last');return out}
+// Today's list is fixed for the day, so ticking a task does not pull tomorrow's work forward.
+function studyPlan(){
+  const m=more(),ex=coming().filter(x=>x[1]>0),day=dayStr();
+  if(m.today.day!==day){m.today={day,ids:spread(ex,id=>!!m.done[id])[0]||[]};save()}
+  const ids=m.today.ids.filter(id=>ex.some(x=>x[0]===id.split(':')[0]));
+  const rest=spread(ex.map(x=>[x[0],Math.max(1,x[1]-1)]),id=>!!m.done[id]||ids.includes(id)),next=[];
+  for(const d of Object.keys(rest).map(Number).sort((a,b)=>a-b))next.push([d+1,rest[d]]);
+  return{ids,next}}
+function taskText(id){const [s,p]=id.split(':'),x=STEPS.find(v=>v[0]===p);return tr(subOf(s)[1])+': '+T(x[1],x[2])}
+function editExams(){
+  const m=more(),el=document.createElement('div');el.className='modal';
+  el.innerHTML=`<div class="box" style="max-height:90vh;overflow:auto"><h2 style="margin-top:0">📅 ${T('مواعيد اختباراتك','Your exam dates')}</h2><div class="muted">${T('حط تاريخ كل مادة، واللي ما تعرفه خله فاضي.','Set a date for each subject. Leave the unknown ones empty.')}</div>${FSUB.map(x=>`<div class="exrow"><label for="ex-${x[0]}">${x[2]} ${tr(x[1])}</label><input type="date" id="ex-${x[0]}" value="${m.exams[x[0]]||''}"></div>`).join('')}<div class="row" style="margin-top:16px"><button data-y>${T('حفظ','Save')}</button><button class="ghost" data-n>${T('إلغاء','Cancel')}</button></div></div>`;
+  el.querySelector('[data-n]').onclick=()=>el.remove();
+  el.querySelector('[data-y]').onclick=()=>{const t=dayN(dayStr());let past=false;
+    for(const [s] of FSUB){const v=el.querySelector('#ex-'+s).value,old=m.exams[s];if(v===(old||''))continue;
+      if(v&&(!/^\d{4}-\d\d-\d\d$/.test(v)||dayN(v)<t)){past=true;continue}
+      if(old&&dayN(old)<t)STEPS.forEach(p=>delete m.done[s+':'+p[0]]);if(v)m.exams[s]=v;else delete m.exams[s]}
+    if(past){toast(T('في تاريخ فات، تأكد منه.','One date is in the past. Please check it.'));return}
+    m.today={day:'',ids:[]};save();el.remove();render()};
+  document.body.appendChild(el)}
+
+/* Home summary and the study tab */
+function studyMini(){
+  const c=coming()[0],n=streakNow(),q=typeof QUIZ!=='undefined'&&myGrade();
+  return `<section class="section mini"><button data-go-study class="mexam"><span>⏳</span><b>${c?(c[1]?days(c[1]):T('اليوم!','Today!')):T('عداد الفاينل','Exam countdown')}</b><small>${c?T('على اختبار ','until ')+tr(subOf(c[0])[1]):T('أضف مواعيدك','Add your dates')}</small></button>${q?`<button data-go-study class="mfire"><span>🔥</span><b>${n?days(n):T('أسئلة اليوم','Daily questions')}</b><small>${dailyDone()?T('خلصت اليوم 👏','Done today 👏'):n?T('كمّلها اليوم','Keep it going today'):T('ابدأ سلسلتك','Start your streak')}</small></button>`:''}</section>`}
+function study(){
+  const m=more(),ex=coming(),g=typeof QUIZ!=='undefined'&&myGrade(),t=dayN(dayStr()),n=streakNow();
+  const head=`<section class="section"><div class="section-head"><div><h2>${T('مذاكرتي','My study')}</h2><div class="muted">${T('مواعيدك وخطتك وأسئلتك اليومية.','Your dates, plan and daily questions.')}</div></div></div>`;
+  const count=ex.length?`<div class="xhero"><span>${T('أقرب اختبار: ','Next exam: ')}${tr(subOf(ex[0][0])[1])}</span><strong>${ex[0][1]?days(ex[0][1]):T('اليوم!','Today!')}</strong><span>${ex[0][1]?T('وتبدأ. استعد!','to go. Get ready!'):T('بالتوفيق 🎯','Good luck 🎯')}</span></div><div class="panel xlist">${ex.map(([s,d])=>`<div><span>${subOf(s)[2]}</span><b>${tr(subOf(s)[1])}<small>${dayName(t+d,{weekday:'long',day:'numeric',month:'numeric'})}</small></b><em>${d?days(d):T('اليوم','Today')}</em></div>`).join('')}</div><button class="secondary wide" data-exams>${T('تعديل المواعيد','Edit dates')}</button>`
+    :`<div class="panel xempty"><div>⏳</div><b>${T('متى الفاينل؟','When are your finals?')}</b><p class="muted">${T('حط مواعيد اختباراتك، ويطلع لك العداد وخطة مذاكرة جاهزة.','Add your exam dates to get a countdown and a ready study plan.')}</p><button data-exams>${T('أضف المواعيد','Add dates')}</button></div>`;
+  let plan='';
+  if(ex.some(x=>x[1]>0)){const p=studyPlan(),dn=p.ids.filter(i=>m.done[i]).length;
+    plan=`<section class="panel section"><div class="section-head" style="margin:0"><h2>📅 ${T('خطة المذاكرة','Study plan')}</h2>${p.ids.length?`<span class="badge">${dn} ${T('من','of')} ${p.ids.length}</span>`:''}</div><h3>${T('اليوم','Today')}</h3>${p.ids.length?p.ids.map(id=>`<div class="task${m.done[id]?' on':''}"><button role="checkbox" aria-checked="${!!m.done[id]}" data-task="${id}"><i>${m.done[id]?'✓':''}</i><span>${taskText(id)}</span></button>${g?`<button class="secondary" data-open="${id}">${T('افتح','Open')}</button>`:''}</div>`).join('')+(dn===p.ids.length?`<div class="notice">${T('خلصت مذاكرة اليوم 👏','You finished today’s plan 👏')}</div>`:''):`<div class="muted">${T('ما عليك شي اليوم.','Nothing for today.')}</div>`}${p.next.slice(0,3).map(([d,a])=>`<h3>${d===1?T('باجر','Tomorrow'):dayName(t+d)}</h3>${a.map(id=>`<div class="tnext">${taskText(id)}</div>`).join('')}`).join('')}${p.next.length>3?`<div class="muted" style="margin-top:10px">${T(`وبعدها مذاكرة ${days(p.next.length-3)}.`,`Then ${days(p.next.length-3)} more of study.`)}</div>`:''}</section>`}
+  const fire=g?`<section class="panel section xfire"><h2>🔥 ${T('سلسلة الأيام','Daily streak')}</h2><strong>${n?days(n):T('ابدأ اليوم','Start today')}</strong><div class="muted">${n===1?T('بداية حلوة، كمّل باجر!','Good start. Keep going tomorrow!'):n?T('ورا بعض، لا تقطعها!','in a row. Keep it up!'):m.streak.best?T('أطول سلسلة لك: ','Your best: ')+days(m.streak.best):T('كل يوم 5 أسئلة سريعة من موادك.','5 quick questions from your subjects every day.')}</div><div class="week">${[6,5,4,3,2,1,0].map(i=>`<div><i>${m.streak.days.includes(new Date((t-i)*864e5).toISOString().slice(0,10))?'🔥':''}</i>${i?dayName(t-i,{weekday:T('long','short')}).replace(/^ال/,''):T('اليوم','Today')}</div>`).join('')}</div><button class="wide${dailyDone()?' secondary':''}" data-daily>${dailyDone()?T('خلصت اليوم ✓ حل 5 زيادة','Done today ✓ Try 5 more'):T('حل أسئلة اليوم','Answer today’s questions')}</button></section>`:'';
+  const w=g?Object.keys(m.wrong).map(k=>[k,byIds(k,m.wrong[k]).length]).filter(x=>x[1]):[];
+  const rev=g?`<section class="panel section"><h2>🔁 ${T('راجع أخطاءك','Review your mistakes')}</h2><div class="muted">${w.length?T('إذا جاوبت السؤال صح ينشال من القائمة.','Answer a question right and it leaves the list.'):T('ما عندك أخطاء الحين. أي سؤال تغلط فيه بالاختبار يطلع لك هنا.','No mistakes now. Questions you miss in quizzes will show up here.')}</div>${w.map(([k,c])=>`<button class="revk" data-review="${k}"><span>${subOf(k.slice(1))[2]}</span><b>${kName(k)}<small>${T(c===1?'سؤال واحد':c===2?'سؤالين':c<=10?c+' أسئلة':c+' سؤال',c===1?'1 question':c+' questions')}</small></b><em>${T('راجع','Review')}</em></button>`).join('')}</section>`:'';
+  const got=BADGES.filter(b=>m.badges[b[0]]).length;
+  return head+count+`</section>${plan}${fire}${rev}<section class="panel section"><div class="section-head" style="margin:0"><h2>🏅 ${T('أوسمتك','Your badges')}</h2><span class="badge">${got} ${T('من','of')} ${BADGES.length}</span></div><div class="bdgs">${BADGES.map(b=>`<div class="${m.badges[b[0]]?'on':''}"><span>${b[1]}</span><b>${T(b[2],b[3])}</b><small>${m.badges[b[0]]?T('تم ✓','Earned ✓'):T(b[4],b[5])}</small></div>`).join('')}</div></section>`}
+function wireStudy(){
+  const all=(s,f)=>document.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b.dataset,b)),go=t=>{tab=t;render();document.querySelector('.tabs .active').scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0)};
+  all('[data-go-study]',()=>go('study'));all('[data-exams]',editExams);all('[data-daily]',startDaily);all('[data-review]',d=>startReview(d.review));
+  all('[data-task]',d=>{setDone(d.task,!more().done[d.task]);save();render()});
+  all('[data-open]',d=>{const [s,p]=d.open.split(':'),k=myGrade()+s;if(p==='solve')window.open(`pdf/finals-${myGrade()}-${s}.pdf?v=5`,'_blank','noopener');else if(p==='quiz')startQuiz(k);else if(p==='last'&&byIds(k,more().wrong[k]||[]).length)startReview(k);else{fSub=s;fGrade=myGrade();quiz=null;go('finals')}});
+  all('[data-vs-ok]',()=>{const v=vs;vs=null;launchQuiz(v.k,byIds(v.k,v.q).map(x=>[x,v.k]),{mode:'vs',vs:v})});
+  all('[data-vs-no]',()=>{vs=null;render()});all('[data-vs-new]',()=>{const k=vs.k;vs=null;startQuiz(k)});
+  all('[data-challenge]',()=>shareChallenge());
+  all('[data-card]',()=>{const ok=quiz.items.filter(x=>x.pick===x.right).length,n=quiz.items.length;resultCard(Math.round(ok/n*100)+'%',ok/n*100,T('نتيجتي في اختبر نفسك','My quiz score'),kName(quiz.k),T(`${ok} صح من ${n}`,`${ok} right out of ${n}`))});
+  all('[data-avgcard]',()=>{const n=nums();resultCard(fmt(n.current)+'%',n.current,T('معدلي الحالي','My current average'),T(`هدفي ${fmt(state.target)}%`,`My goal ${fmt(state.target)}%`),T(`${n.done.length} من ${plan().subjects.length} مواد مكتملة`,`${n.done.length} of ${plan().subjects.length} subjects completed`))})}
+
+/* Challenges: the link carries the question ids, a first name and a score. Nothing is sent to a server. */
+function readChallenge(){
+  const h=location.hash;if(!h.startsWith('#vs='))return false;
+  try{window.history.replaceState(null,'',location.pathname);
+    const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(4).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),I=v=>Number.isInteger(v)&&v>=0;
+    if(typeof x.k!=='string'||!Object.hasOwn(QUIZ,x.k)||!Array.isArray(x.q)||!I(x.s)||!I(x.t)||x.s>x.t||x.t<1||x.t>QUIZ_LEN||(x.r&&(!I(x.m)||x.m>x.t)))throw 0;
+    const q=x.q.slice(0,QUIZ_LEN).map(String);if(byIds(x.k,q).length<5)throw 0;
+    vs={k:x.k,q,n:String(x.n||'').trim().slice(0,20)||T('رفيجك','Your friend'),s:x.s,t:x.t,r:!!x.r,m:x.m};
+    quiz=null;tab='finals';if(vs.r&&vs.m>vs.s){award('win');save()}return true}
+  catch(e){vs=null;setTimeout(()=>toast(T('رابط التحدي غير صالح أو قديم.','This challenge link is not valid any more.')),300);return false}}
+const pct=(a,b)=>Math.round(a/b*100);
+function duel(mine,his,name){return `<div class="duel"><div class="${mine>=his?'up':''}"><b>${T('أنت','You')}${mine>his?' 👑':''}</b><strong dir="ltr">${mine}%</strong></div><span>${T('ضد','vs')}</span><div class="${his>=mine?'up':''}"><b><bdi>${esc(name)}</bdi>${his>mine?' 👑':''}</b><strong dir="ltr">${his}%</strong></div></div>`}
+function vsView(){
+  if(vs.r){const a=pct(vs.m,vs.t),b=pct(vs.s,vs.t);return `<section class="section"><div class="panel vsbox"><div class="vsic">⚔️</div><h2>${T('وصل رد التحدي','Your challenge was answered')}</h2><div class="muted">${kName(vs.k)}</div>${duel(a,b,vs.n)}<p>${a>b?T('الفوز لك! 👑','You won! 👑'):a<b?T('هالمرة ما ضبطت، جرّب تحدي ثاني.','Not this time. Try another challenge.'):T('تعادل!','It’s a tie!')}</p><button class="wide" data-vs-new>${T('تحدي جديد','New challenge')}</button><button class="ghost wide" data-vs-no>${T('إغلاق','Close')}</button></div></section>`}
+  return `<section class="section"><div class="panel vsbox"><div class="vsic">⚔️</div><h2>${T('تحدي من','A challenge from')} <bdi>${esc(vs.n)}</bdi></h2><div class="muted">${kName(vs.k)} · ${T(`${byIds(vs.k,vs.q).length} سؤال`,`${byIds(vs.k,vs.q).length} questions`)}</div><strong class="vspc" dir="ltr">${pct(vs.s,vs.t)}%</strong><p>${T('نفس الأسئلة. تقدر تكسرها؟','Same questions. Can you beat it?')}</p><button class="wide" data-vs-ok>${T('اقبل التحدي','Accept')}</button><button class="ghost wide" data-vs-no>${T('مو الحين','Not now')}</button></div></section>`}
+function challengeLink(){
+  const s=quiz.items.filter(x=>x.pick===x.right).length,x={k:quiz.k,q:quiz.items.map(z=>qid(z.raw)),n:(state.profile&&state.profile.name||'').trim().split(/\s+/)[0].slice(0,20),s,t:quiz.items.length};
+  if(quiz.mode==='vs'){x.r=1;x.m=Math.min(x.t,Math.round(quiz.vs.s/quiz.vs.t*x.t))}
+  let b='';for(const c of new TextEncoder().encode(JSON.stringify(x)))b+=String.fromCharCode(c);
+  return SITE+'#vs='+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function shareChallenge(){
+  const url=challengeLink(),pc=pct(quiz.items.filter(x=>x.pick===x.right).length,quiz.items.length),text=quiz.mode==='vs'?T(`رديت على تحديك في ${kName(quiz.k)} وجبت ${pc}%. شوف منو فاز:`,`I answered your challenge in ${kName(quiz.k)} with ${pc}%. See who won:`):T(`جبت ${pc}% في ${kName(quiz.k)}. تقدر تكسرها؟`,`I got ${pc}% in ${kName(quiz.k)}. Can you beat it?`);
+  if(navigator.share){try{await navigator.share({text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text+'\n'+url);toast(T('تم نسخ الرابط، أرسله لرفيجك.','Link copied. Send it to your friend.'))}
+  catch(e){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box"><p style="margin-top:0">${T('انسخ الرابط وأرسله لرفيجك:','Copy this link and send it:')}</p><textarea readonly></textarea><button data-x>${T('إغلاق','Close')}</button></div>`;m.querySelector('textarea').value=text+'\n'+url;m.querySelector('[data-x]').onclick=()=>m.remove();document.body.appendChild(m);m.querySelector('textarea').select()}}
+
+/* Result picture, story size (1080 x 1920) */
+async function drawCard(big,pc,title,l1,l2){
+  const F='"IBM Plex Sans Arabic",system-ui,sans-serif';try{await Promise.race([Promise.all([400,700].map(w=>document.fonts.load(w+' 60px "IBM Plex Sans Arabic"','هدفي 90%'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d'),G=x.createLinearGradient(0,0,1080,1920);G.addColorStop(0,'#5b4bdb');G.addColorStop(.6,'#35289c');G.addColorStop(1,'#14756c');x.fillStyle=G;x.fillRect(0,0,1080,1920);
+  x.fillStyle='#ffffff0d';for(const [a,b,r] of [[60,260,300],[1040,1660,420]]){x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+  x.textAlign='center';x.textBaseline='middle';
+  const t=(s,y,z,w,col,dir=T('rtl','ltr'))=>{x.direction=dir;x.fillStyle=col;do{x.font=`${w} ${z}px ${F}`;z-=4}while(x.measureText(s).width>940&&z>20);x.fillText(s,540,y)};
+  t(T('هدفي','Hadafi'),300,120,700,'#fff');t(title,430,56,400,'#ffffffdd');
+  x.lineWidth=58;x.lineCap='round';x.strokeStyle='#ffffff26';x.beginPath();x.arc(540,880,300,0,Math.PI*2);x.stroke();
+  if(pc>0){x.strokeStyle='#5ff0cb';x.beginPath();x.arc(540,880,300,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,pc/100));x.stroke()}
+  x.direction='ltr';x.fillStyle='#fff';x.font=`700 ${big.length>5?122:168}px ${F}`;x.fillText(big,540,890);
+  t(l1,1330,74,700,'#fff');t(l2,1440,56,400,'#ffffffdd');
+  x.fillStyle='#ffffff26';x.beginPath();x.roundRect?x.roundRect(170,1590,740,130,40):x.rect(170,1590,740,130);x.fill();t('hadafikw.github.io',1657,62,700,'#fff','ltr');
+  return new Promise(r=>c.toBlob(r,'image/png'))}
+async function resultCard(...a){
+  const blob=await drawCard(...a);if(!blob){toast(T('ما قدرنا نسوي الصورة.','Could not make the picture.'));return}
+  const url=URL.createObjectURL(blob),file=new File([blob],'hadafi.png',{type:'image/png'}),can=!!(navigator.canShare&&navigator.canShare({files:[file]})),m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="box cardbox"><img alt="${T('بطاقة النتيجة','Result card')}" src="${url}"><div class="row">${can?`<button data-s>${T('مشاركة أو حفظ','Share or save')}</button>`:`<a class="fpdf" download="hadafi.png" href="${url}">${T('حفظ الصورة','Save picture')}</a>`}<button class="ghost" data-x>${T('إغلاق','Close')}</button></div></div>`;
+  m.querySelector('[data-x]').onclick=()=>{m.remove();URL.revokeObjectURL(url)};
+  if(can)m.querySelector('[data-s]').onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(!e||e.name!=='AbortError')toast(T('اضغط على الصورة مطوّل واحفظها.','Press and hold the picture to save it.'))}};
+  document.body.appendChild(m)}
