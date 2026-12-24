@@ -3,7 +3,8 @@
 
 /* Read aloud */
 let SAY=[],sayOn=null;
-const canSay=()=>'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+const SAY_ENABLED=false; // read-aloud is paused for now: set to true to bring the buttons back
+const canSay=()=>SAY_ENABLED&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
 // parts: strings to read one after another. Returns the button; the text is kept aside until the next screen is drawn.
 function sayBtn(parts,label,cls=''){if(!canSay())return '';SAY.push(parts.filter(Boolean));return `<button type="button" class="say ${cls}" data-say="${SAY.length-1}" data-label="${esc(label||T('اقرأ','Read'))}">🔊 ${esc(label||T('اقرأ','Read'))}</button>`}
 function sayText(s,ar){
