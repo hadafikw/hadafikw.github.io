@@ -1,0 +1,47 @@
+@6english
+~هذي أهم قواعد المادة من المذكرات، ومو بالضرورة كل دروس الكتاب.
+#Grammar
+*Present continuous
+>لما يحدث الآن.
+-التكوين
+.am / is / are + verb-ing.
+?I ___ (play) now.
+!am playing
+?He is ___ (swim).
+!swimming
+?They ___ reading.
+!are
+=be + ing.
+*Past continuous (while / when)
+>حدث كان مستمرًا.
+-التكوين
+.was / were + verb-ing.
+?I ___ sleeping.
+!was
+?We were eating when he ___ (come).
+!came
+?While she ___ (walk), she saw a cat.
+!was walking
+=while مع المستمر.
+*Relative pronouns: who / which / where
+>للربط ووصف الاسم.
+-الضمائر
+.who للأشخاص، which للأشياء والحيوانات، where للأماكن.
+?The girl ___ sings is my sister.
+!who
+?The park ___ we play is big.
+!where
+?The car ___ is red is ours.
+!which
+=شخص who، شيء which، مكان where.
+*First conditional
+>شرط ممكن الحدوث.
+-التكوين
+.if + present, will + verb.
+?If it is sunny, we ___ go out.
+!will
+?If he ___ (run), he will catch the bus.
+!runs
+?I will help you if you ___ (ask).
+!ask
+=بعد if مضارع، والجواب will.

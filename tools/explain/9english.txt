@@ -1,0 +1,103 @@
+@9english
+#Grammar (من خطة الوزارة)
+*Past Simple & Past Continuous
+>الماضي البسيط لحدث انتهى، والمستمر لحدث كان مستمرًا.
+-التكوين
+.Past simple: التصريف الثاني (played, went).
+.Past continuous: was / were + verb-ing.
+.مع while يأتي المستمر غالبًا، ومع when يأتي البسيط للحدث القاطع.
+?While I ___ (study), the phone rang.
+!was studying
+?She ___ (go) to Failaka yesterday.
+!went
+?They were playing when it ___ (rain).
+!rained
+=الطويل مستمر، والقاطع بسيط.
+*Present Perfect & Present Perfect Continuous
+>المضارع التام يربط الماضي بالحاضر.
+-التكوين
+.have / has + التصريف الثالث: النتيجة (I have finished).
+.have / has been + verb-ing: المدة والاستمرار.
+.for لمدة، و since لنقطة بداية.
+?I ___ (visit) Oman twice.
+!have visited
+?He has been reading ___ two hours.
+!for
+?We have lived here ___ 2020.
+!since
+=التام للنتيجة، والمستمر للمدة.
+*Conditionals: First & Second
+>جمل الشرط مع if.
+-النوعان
+.First (ممكن): if + present, will + verb.
+.Second (خيالي): if + past, would + verb.
+?If you study, you ___ (pass).
+!will pass
+?If I ___ (be) a pilot, I would travel the world.
+!were
+?If it rains, we ___ stay home.
+!will
+=ممكن will، خيالي would.
+*Passive Voice (present, past, modals)
+>المبني للمجهول نهتم فيه بالمفعول لا الفاعل.
+-التكوين
+.Present: am/is/are + p.p.
+.Past: was/were + p.p.
+.Modals: can/should/must + be + p.p.
+?People speak English. → English ___.
+!is spoken
+?They built the tower in 1979. → The tower ___ in 1979.
+!was built
+?We must protect nature. → Nature ___.
+!must be protected
+=فعل be المناسب + التصريف الثالث.
+*Defining Relative Clauses
+>ضمائر الوصل تحدد من نتكلم عنه.
+-الضمائر
+.who للأشخاص، which للأشياء، that للاثنين.
+.where للمكان، when للزمان.
+?The man ___ helped me is a doctor.
+!who
+?This is the school ___ I study.
+!where
+?The phone ___ I bought is new.
+!which
+=اختر حسب ما قبل الفراغ.
+*Quantifiers
+>كلمات الكمية.
+-الاستخدام
+.many / few مع المعدود.
+.much / little مع غير المعدود.
+.some في الإثبات، any في النفي والسؤال.
+?How ___ water do you drink?
+!much
+?There are a ___ apples.
+!few
+?We don't have ___ time.
+!any
+=اعرف الاسم معدود أو لا.
+*Both...and / Neither...nor
+>للربط بين شيئين.
+-المعنى
+.both A and B: الاثنان، والفعل جمع.
+.neither A nor B: ولا واحد منهما.
+?___ Ali and Sara are clever.
+!Both
+?Neither the bus ___ the taxi came.
+!nor
+?Both my brothers ___ (play) football.
+!play
+=both للإثبات و neither للنفي.
+*Comparatives and Superlatives
+>المقارنة بين اثنين، والتفضيل بين أكثر.
+-القاعدة
+.قصيرة: taller than / the tallest.
+.طويلة: more useful than / the most useful.
+.شاذة: good, better, best.
+?Fruit is ___ (healthy) than sweets.
+!healthier
+?This is the ___ (expensive) car.
+!most expensive
+?bad → ? → ?
+!worse, worst
+=than للمقارنة و the للتفضيل.

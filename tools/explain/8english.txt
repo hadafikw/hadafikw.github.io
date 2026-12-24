@@ -1,0 +1,91 @@
+@8english
+#Grammar (من خطة الوزارة)
+*Present Simple
+>للعادات والحقائق.
+-التكوين
+.مع he / she / it نضيف s أو es.
+.النفي: don't / doesn't + verb. السؤال: Do / Does.
+?He ___ (watch) TV every night.
+!watches
+?I ___ not like fish.
+!do
+?___ she play tennis?
+!Does
+=عادة أو حقيقة = مضارع بسيط.
+*Present Continuous
+>لما يحدث الآن.
+-التكوين
+.am / is / are + verb-ing، ودلائله now, at the moment, look!
+?Look! The baby ___ (sleep).
+!is sleeping
+?We ___ (study) now.
+!are studying
+?I am ___ (write) a letter.
+!writing
+=الآن = be + ing.
+*Past Continuous
+>حدث كان مستمرًا في الماضي.
+-التكوين
+.was / were + verb-ing.
+?I ___ (read) at 8 last night.
+!was reading
+?They ___ playing when I came.
+!were
+?While she was cooking, he ___ (arrive).
+!arrived
+=was/were + ing.
+*Present Perfect
+>حدث له علاقة بالحاضر.
+-التكوين
+.have / has + p.p، مع ever, never, just, already, yet.
+?Have you ___ (see) a camel race?
+!seen
+?She ___ just finished.
+!has
+?I haven't done it ___.
+!yet
+=have/has + التصريف الثالث.
+*Comparatives and Superlatives
+>للمقارنة والتفضيل.
+-القاعدة
+.-er than / the -est للصفات القصيرة، more / most للطويلة.
+?An elephant is ___ (big) than a horse.
+!bigger
+?It is the ___ (beautiful) place.
+!most beautiful
+?good → ?
+!better, best
+=اثنان than، الكل the.
+*Order of adjectives
+>ترتيب الصفات قبل الاسم.
+-الترتيب
+.الرأي، الحجم، العمر، الشكل، اللون، البلد، المادة.
+?رتب: red / big / a / car
+!a big red car
+?رتب: wooden / old / an / table
+!an old wooden table
+?رتب: Kuwaiti / beautiful / a / old / dress
+!a beautiful old Kuwaiti dress
+=الرأي أولًا والمادة آخرًا.
+*Passive Voice
+>نقدم المفعول.
+-التكوين
+.am/is/are أو was/were + p.p.
+?Dates ___ (grow) in Kuwait.
+!are grown
+?The book ___ (write) in 1990.
+!was written
+?Someone cleans the room. → The room ___.
+!is cleaned
+=be + p.p.
+*Question Tags
+>سؤال قصير آخر الجملة.
+-القاعدة
+.مثبتة تأخذ ذيلًا منفيًا، والمنفية ذيلًا مثبتًا، بنفس الفعل المساعد.
+?You are tired, ___?
+!aren't you
+?He can't swim, ___?
+!can he
+?They played, ___?
+!didn't they
+=اعكس الإثبات والنفي.

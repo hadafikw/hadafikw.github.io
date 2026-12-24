@@ -1,0 +1,92 @@
+@7english
+#Grammar (من خطة الوزارة)
+*Present Simple
+>للعادات والحقائق.
+-التكوين
+.he / she / it: الفعل + s.
+.النفي don't / doesn't.
+?My father ___ (work) in a bank.
+!works
+?They ___ not eat meat.
+!do
+?___ he live here?
+!Does
+=مع المفرد الغائب s.
+*Present Continuous
+>ما يحدث الآن.
+-التكوين
+.am / is / are + verb-ing.
+?I ___ (eat) now.
+!am eating
+?She is ___ (run).
+!running
+?What ___ you doing?
+!are
+=be + ing.
+*Countable / Uncountable (a, an, some, any)
+>المعدود يُعد، وغير المعدود مثل water و rice لا يُعد.
+-الاستخدام
+.a / an للمفرد المعدود.
+.some في الإثبات، any في النفي والسؤال.
+?I have ___ orange.
+!an
+?There is ___ milk in the glass.
+!some
+?Is there ___ sugar?
+!any
+=an قبل صوت العلة.
+*Have got / Has got
+>للملكية.
+-التكوين
+.I / you / we / they have got، و he / she / it has got.
+?She ___ got long hair.
+!has
+?We haven't ___ a garden.
+!got
+?___ you got a pen?
+!Have
+=has للمفرد الغائب.
+*Have to / Has to
+>للواجب والإلزام.
+-التكوين
+.have to / has to + verb. النفي don't / doesn't have to (غير مطلوب).
+?He ___ to wear a uniform.
+!has
+?We don't ___ to come early.
+!have
+?She doesn't have ___ cook today.
+!to
+=النفي معناه لا يلزم.
+*Modal Verbs
+>أفعال مساعدة يأتي بعدها الفعل مجردًا.
+-المعاني
+.can للقدرة، should للنصيحة، must للضرورة، mustn't للمنع.
+?You ___ drink more water. (نصيحة)
+!should
+?You ___ smoke here. (منع)
+!mustn't
+?A bird ___ fly. (قدرة)
+!can
+=بعدها الفعل بدون إضافات.
+*Purpose connectors
+>لبيان الهدف.
+-الأدوات
+.to + verb، و in order to، و so that + جملة.
+?I went to the shop ___ buy bread.
+!to
+?He studies hard ___ that he can pass.
+!so
+?We exercise in order ___ stay fit.
+!to
+=to بعدها فعل، so that بعدها جملة.
+*Passive Voice
+>نهتم بالمفعول.
+-التكوين
+.am / is / are + p.p.
+?Rice ___ (eat) in Kuwait.
+!is eaten
+?Cars ___ made in Japan.
+!are
+?They clean the streets. → The streets ___.
+!are cleaned
+=be + التصريف الثالث.

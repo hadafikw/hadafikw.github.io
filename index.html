@@ -58,7 +58,7 @@ button{transition:transform .12s,opacity .15s;border-radius:14px}button:active{t
 .poem{text-align:center}.poem p{margin:12px 0 0;font-size:17px;font-weight:700;line-height:1.9}.poem p span{display:block}.poem p span+span{color:var(--accent)}.poem .by{margin-top:10px;font-size:13px;color:var(--muted)}
 .goex{display:flex;align-items:center;gap:13px;width:100%;text-align:start;border-radius:18px;padding:14px 15px;background:linear-gradient(135deg,#14756c,#4a3bc4);box-shadow:var(--shadow)}.goex span{font-size:32px}.goex b,.goex small{display:block}.goex b{font-size:19px}.goex small{font-weight:400}
 .lsn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:10px;padding:14px;text-align:start;background:var(--soft);color:var(--text)}.lsn em{font-style:normal;color:var(--accent)}
-.lesson>.ghost{margin-bottom:10px}.lesson .xhero strong{font-size:24px}.lesson p{margin:0;line-height:1.9}.lesson ul{margin:10px 0 0;padding-inline-start:20px}.lesson li{margin-top:8px;line-height:1.8}.ex>b{display:block;line-height:1.8}.ex .sol{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--soft);line-height:1.9}
+.lesson>.ghost{margin-bottom:10px}.lesson .xhero strong{font-size:24px}.lesson p{margin:0;line-height:1.9}.lesson ul{margin:10px 0 0;padding:0 20px}.lesson li{margin-top:8px;line-height:1.8}.ex>b{display:block;line-height:1.8}.ex .exq{font-weight:700;line-height:1.8;text-align:start}.ex .sol{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--soft);line-height:1.9}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><div class="logo">٪</div><div><h1>هدفي</h1><p>حقق هدفك خطوة بخطوة</p></div></div>
@@ -70,7 +70,8 @@ button{transition:transform .12s,opacity .15s;border-radius:14px}button:active{t
 <script src="quiz.js?v=2"></script>
 <script src="study.js?v=2"></script>
 <script src="extras.js?v=2"></script>
-<script src="explain.js?v=1"></script>
+<script src="explain.js?v=3"></script>
+<script src="lessons.js?v=1"></script>
 <script>
 const KEY='hasbat-ma3dali-v1';
 const fresh=()=>({target:95,total:9,plans:[{id:'p1',name:'خطتي الدراسية',subjects:Array.from({length:9},(_,i)=>({id:'s'+i,name:'مادة '+(i+1),grade:'',max:100,weight:1})),history:[],scenarios:[]}],active:'p1',theme:'light'});
