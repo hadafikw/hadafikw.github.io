@@ -84,7 +84,12 @@ function editExams(){
 /* Home summary and the study tab */
 function studyMini(){
   const c=coming()[0],n=streakNow(),q=typeof QUIZ!=='undefined'&&myGrade();
-  return `<section class="section mini"><button data-go-study class="mexam"><span>⏳</span><b>${c?(c[1]?days(c[1]):T('اليوم!','Today!')):T('عداد الفاينل','Exam countdown')}</b><small>${c?T('على اختبار ','until ')+tr(subOf(c[0])[1]):T('أضف مواعيدك','Add your dates')}</small></button>${q?`<button data-go-study class="mfire"><span>🔥</span><b>${n?days(n):T('أسئلة اليوم','Daily questions')}</b><small>${dailyDone()?T('خلصت اليوم 👏','Done today 👏'):n?T('كمّلها اليوم','Keep it going today'):T('ابدأ سلسلتك','Start your streak')}</small></button>`:''}</section>`}
+  return `<section class="section mini"><button data-go-study class="mexam"><span>⏳</span><b>${c?(c[1]?days(c[1]):T('اليوم!','Today!')):T('عداد الفاينل','Exam countdown')}</b><small>${c?T('على اختبار ','until ')+tr(subOf(c[0])[1]):T('أضف مواعيدك','Add your dates')}</small></button>${q?`<button data-go-study class="mfire"><span>🔥</span><b>${n?days(n):T('أسئلة اليوم','Daily questions')}</b><small>${dailyDone()?T('خلصت اليوم 👏','Done today 👏'):n?T('كمّلها اليوم','Keep it going today'):T('ابدأ سلسلتك','Start your streak')}</small></button><button data-duel class="mduel"><span>⚔️</span><div><b>${T('تحدَّ ربعك','Challenge a friend')}</b><small>${T('حل 15 سؤال، وأرسل لهم نفس الأسئلة','Answer 15 questions, then send them the same ones')}</small></div></button>`:''}</section>`}
+function pickDuel(){
+  const g=myGrade(),el=document.createElement('div');el.className='modal';
+  el.innerHTML=`<div class="box"><h2 style="margin-top:0">⚔️ ${T('اختر مادة التحدي','Pick a subject')}</h2><div class="muted">${T('جاوب الأسئلة أول، وبعدها يطلع لك زر ترسل فيه التحدي.','Answer the questions first, then a button lets you send the challenge.')}</div><div class="fsubs" style="margin-top:14px">${FSUB.filter(x=>QUIZ[g+x[0]]).map(x=>`<button class="secondary" data-k="${g+x[0]}"><span>${x[2]}</span>${tr(x[1])}</button>`).join('')}</div><button class="ghost wide" data-n>${T('إلغاء','Cancel')}</button></div>`;
+  el.querySelector('[data-n]').onclick=()=>el.remove();el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{el.remove();startQuiz(b.dataset.k)});
+  document.body.appendChild(el)}
 function study(){
   const m=more(),ex=coming(),g=typeof QUIZ!=='undefined'&&myGrade(),t=dayN(dayStr()),n=streakNow();
   const head=`<section class="section"><div class="section-head"><div><h2>${T('مذاكرتي','My study')}</h2><div class="muted">${T('مواعيدك وخطتك وأسئلتك اليومية.','Your dates, plan and daily questions.')}</div></div></div>`;
@@ -100,7 +105,7 @@ function study(){
   return head+count+`</section>${plan}${fire}${rev}<section class="panel section"><div class="section-head" style="margin:0"><h2>🏅 ${T('أوسمتك','Your badges')}</h2><span class="badge">${got} ${T('من','of')} ${BADGES.length}</span></div><div class="bdgs">${BADGES.map(b=>`<div class="${m.badges[b[0]]?'on':''}"><span>${b[1]}</span><b>${T(b[2],b[3])}</b><small>${m.badges[b[0]]?T('تم ✓','Earned ✓'):T(b[4],b[5])}</small></div>`).join('')}</div></section>`}
 function wireStudy(){
   const all=(s,f)=>document.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b.dataset,b)),go=t=>{tab=t;render();document.querySelector('.tabs .active').scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0)};
-  all('[data-go-study]',()=>go('study'));all('[data-exams]',editExams);all('[data-daily]',startDaily);all('[data-review]',d=>startReview(d.review));
+  all('[data-go-study]',()=>go('study'));all('[data-exams]',editExams);all('[data-duel]',pickDuel);all('[data-daily]',startDaily);all('[data-review]',d=>startReview(d.review));
   all('[data-task]',d=>{setDone(d.task,!more().done[d.task]);save();render()});
   all('[data-open]',d=>{const [s,p]=d.open.split(':'),k=myGrade()+s;if(p==='solve')window.open(`pdf/finals-${myGrade()}-${s}.pdf?v=5`,'_blank','noopener');else if(p==='quiz')startQuiz(k);else if(p==='last'&&byIds(k,more().wrong[k]||[]).length)startReview(k);else{fSub=s;fGrade=myGrade();quiz=null;go('finals')}});
   all('[data-vs-ok]',()=>{const v=vs;vs=null;launchQuiz(v.k,byIds(v.k,v.q).map(x=>[x,v.k]),{mode:'vs',vs:v})});
