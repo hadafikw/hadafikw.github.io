@@ -84,7 +84,7 @@ function editExams(){
 /* Home summary and the study tab */
 function studyMini(){
   const c=coming()[0],n=streakNow(),q=typeof QUIZ!=='undefined'&&myGrade();
-  return `<section class="section mini"><button data-go-study class="mexam"><span>⏳</span><b>${c?(c[1]?days(c[1]):T('اليوم!','Today!')):T('عداد الفاينل','Exam countdown')}</b><small>${c?T('على اختبار ','until ')+tr(subOf(c[0])[1]):T('أضف مواعيدك','Add your dates')}</small></button>${q?`<button data-go-study class="mfire"><span>🔥</span><b>${n?days(n):T('أسئلة اليوم','Daily questions')}</b><small>${dailyDone()?T('خلصت اليوم 👏','Done today 👏'):n?T('كمّلها اليوم','Keep it going today'):T('ابدأ سلسلتك','Start your streak')}</small></button><button data-duel class="mduel"><span>⚔️</span><div><b>${T('تحدَّ ربعك','Challenge a friend')}</b><small>${T('حل 15 سؤال، وأرسل لهم نفس الأسئلة','Answer 15 questions, then send them the same ones')}</small></div></button>`:''}</section>`}
+  return `<section class="section mini"><button data-go-study class="mexam"><span>⏳</span><b>${c?(c[1]?days(c[1]):T('اليوم!','Today!')):T('عداد الفاينل','Exam countdown')}</b><small>${c?T('على اختبار ','until ')+tr(subOf(c[0])[1]):T('أضف مواعيدك','Add your dates')}</small></button>${q?`<button data-go-study class="mfire"><span>🔥</span><b>${n?days(n):T('أسئلة اليوم','Daily questions')}</b><small>${dailyDone()?T('خلصت اليوم 👏','Done today 👏'):n?T('كمّلها اليوم','Keep it going today'):T('ابدأ سلسلتك','Start your streak')}</small></button><button data-duel class="mduel"><span>⚔️</span><div><b>${T('تحدَّ ربعك','Challenge a friend')}</b><small>${T('حل 15 سؤال، وأرسل لهم التحدي','Answer 15 questions, then send the challenge')}</small></div></button>`:''}</section>`}
 function pickDuel(){
   const g=myGrade(),el=document.createElement('div');el.className='modal';
   el.innerHTML=`<div class="box"><h2 style="margin-top:0">⚔️ ${T('اختر مادة التحدي','Pick a subject')}</h2><div class="muted">${T('جاوب الأسئلة أول، وبعدها يطلع لك زر ترسل فيه التحدي.','Answer the questions first, then a button lets you send the challenge.')}</div><div class="fsubs" style="margin-top:14px">${FSUB.filter(x=>QUIZ[g+x[0]]).map(x=>`<button class="secondary" data-k="${g+x[0]}"><span>${x[2]}</span>${tr(x[1])}</button>`).join('')}</div><button class="ghost wide" data-n>${T('إلغاء','Cancel')}</button></div>`;
@@ -108,13 +108,13 @@ function wireStudy(){
   all('[data-go-study]',()=>go('study'));all('[data-exams]',editExams);all('[data-duel]',pickDuel);all('[data-daily]',startDaily);all('[data-review]',d=>startReview(d.review));
   all('[data-task]',d=>{setDone(d.task,!more().done[d.task]);save();render()});
   all('[data-open]',d=>{const [s,p]=d.open.split(':'),k=myGrade()+s;if(p==='solve')window.open(`pdf/finals-${myGrade()}-${s}.pdf?v=5`,'_blank','noopener');else if(p==='quiz')startQuiz(k);else if(p==='last'&&byIds(k,more().wrong[k]||[]).length)startReview(k);else{fSub=s;fGrade=myGrade();quiz=null;go('finals')}});
-  all('[data-vs-ok]',()=>{const v=vs;vs=null;launchQuiz(v.k,byIds(v.k,v.q).map(x=>[x,v.k]),{mode:'vs',vs:v})});
+  all('[data-vs-ok]',()=>{const v=vs;vs=null;launchQuiz(v.k,vsQuestions(v).map(x=>[x,v.k]),{mode:'vs',vs:v})});
   all('[data-vs-no]',()=>{vs=null;render()});all('[data-vs-new]',()=>{const k=vs.k;vs=null;startQuiz(k)});
   all('[data-challenge]',()=>shareChallenge());
   all('[data-card]',()=>{const ok=quiz.items.filter(x=>x.pick===x.right).length,n=quiz.items.length;resultCard(Math.round(ok/n*100)+'%',ok/n*100,T('نتيجتي في اختبر نفسك','My quiz score'),kName(quiz.k),T(`${ok} صح من ${n}`,`${ok} right out of ${n}`))});
   all('[data-avgcard]',()=>{const n=nums();resultCard(fmt(n.current)+'%',n.current,T('معدلي الحالي','My current average'),T(`هدفي ${fmt(state.target)}%`,`My goal ${fmt(state.target)}%`),T(`${n.done.length} من ${plan().subjects.length} مواد مكتملة`,`${n.done.length} of ${plan().subjects.length} subjects completed`))})}
 
-/* Challenges: the link carries the question ids, a first name and a score. Nothing is sent to a server. */
+/* Challenges: the link carries the challenger's question ids, a first name and a score. Nothing is sent to a server. */
 function readChallenge(){
   const h=location.hash;if(!h.startsWith('#vs='))return false;
   try{window.history.replaceState(null,'',location.pathname);
@@ -124,11 +124,14 @@ function readChallenge(){
     vs={k:x.k,q,n:String(x.n||'').trim().slice(0,20)||T('رفيجك','Your friend'),s:x.s,t:x.t,r:!!x.r,m:x.m};
     quiz=null;tab='finals';if(vs.r&&vs.m>vs.s){award('win');save()}return true}
   catch(e){vs=null;setTimeout(()=>toast(T('رابط التحدي غير صالح أو قديم.','This challenge link is not valid any more.')),300);return false}}
+// A friend gets a few of the challenger's questions and the rest are new. Small sets top up from the challenger's questions.
+const VS_SHARED=5;
+function vsQuestions(v){const his=shuffled(byIds(v.k,v.q)),fresh=shuffled(QUIZ[v.k].q.filter(x=>!his.includes(x))),same=his.slice(0,VS_SHARED);return[...same,...[...fresh,...his.slice(VS_SHARED)].slice(0,QUIZ_LEN-same.length)].sort((a,b)=>(b[3]||0)-(a[3]||0))}
 const pct=(a,b)=>Math.round(a/b*100);
 function duel(mine,his,name){return `<div class="duel"><div class="${mine>=his?'up':''}"><b>${T('أنت','You')}${mine>his?' 👑':''}</b><strong dir="ltr">${mine}%</strong></div><span>${T('ضد','vs')}</span><div class="${his>=mine?'up':''}"><b><bdi>${esc(name)}</bdi>${his>mine?' 👑':''}</b><strong dir="ltr">${his}%</strong></div></div>`}
 function vsView(){
   if(vs.r){const a=pct(vs.m,vs.t),b=pct(vs.s,vs.t);return `<section class="section"><div class="panel vsbox"><div class="vsic">⚔️</div><h2>${T('وصل رد التحدي','Your challenge was answered')}</h2><div class="muted">${kName(vs.k)}</div>${duel(a,b,vs.n)}<p>${a>b?T('الفوز لك! 👑','You won! 👑'):a<b?T('هالمرة ما ضبطت، جرّب تحدي ثاني.','Not this time. Try another challenge.'):T('تعادل!','It’s a tie!')}</p><button class="wide" data-vs-new>${T('تحدي جديد','New challenge')}</button><button class="ghost wide" data-vs-no>${T('إغلاق','Close')}</button></div></section>`}
-  return `<section class="section"><div class="panel vsbox"><div class="vsic">⚔️</div><h2>${T('تحدي من','A challenge from')} <bdi>${esc(vs.n)}</bdi></h2><div class="muted">${kName(vs.k)} · ${T(`${byIds(vs.k,vs.q).length} سؤال`,`${byIds(vs.k,vs.q).length} questions`)}</div><strong class="vspc" dir="ltr">${pct(vs.s,vs.t)}%</strong><p>${T('نفس الأسئلة. تقدر تكسرها؟','Same questions. Can you beat it?')}</p><button class="wide" data-vs-ok>${T('اقبل التحدي','Accept')}</button><button class="ghost wide" data-vs-no>${T('مو الحين','Not now')}</button></div></section>`}
+  return `<section class="section"><div class="panel vsbox"><div class="vsic">⚔️</div><h2>${T('تحدي من','A challenge from')} <bdi>${esc(vs.n)}</bdi></h2><div class="muted">${kName(vs.k)} · ${T(`${QUIZ_LEN} سؤال`,`${QUIZ_LEN} questions`)}</div><strong class="vspc" dir="ltr">${pct(vs.s,vs.t)}%</strong><p>${T('بعض الأسئلة نفسها والباقي مختلف. تقدر تكسرها؟','Some questions are the same, the rest are new. Can you beat it?')}</p><button class="wide" data-vs-ok>${T('اقبل التحدي','Accept')}</button><button class="ghost wide" data-vs-no>${T('مو الحين','Not now')}</button></div></section>`}
 function challengeLink(){
   const s=quiz.items.filter(x=>x.pick===x.right).length,x={k:quiz.k,q:quiz.items.map(z=>qid(z.raw)),n:(state.profile&&state.profile.name||'').trim().split(/\s+/)[0].slice(0,20),s,t:quiz.items.length};
   if(quiz.mode==='vs'){x.r=1;x.m=Math.min(x.t,Math.round(quiz.vs.s/quiz.vs.t*x.t))}
