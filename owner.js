@@ -1,6 +1,6 @@
 // Owner panel: rename, add and remove tabs, and rename subjects for everyone.
 // What visitors get is site.json. The panel writes that file to main through GitHub, so only a phone that holds the owner's
-// GitHub key can publish. The name and grade only open the panel: this code is public, so they are not a secret.
+// GitHub key can publish. The name, grade and entry code only open the panel (only a slow hash of the code is kept here).
 // site.json is edited from the site itself: fetch main and keep its version before pushing other work.
 const OWNER_HASH='1vitqyt',OWNER_GRADE='6',KEY_TOKEN='hadafi-owner-key',KEY_SITE='hadafi-site',SITE_API='https://api.github.com/repos/hadafikw/hadafikw.github.io/contents/site.json';
 const TAB_IDS=['home','subjects','goals','finals','study','explain','history','settings'],TAB_KEEP=['home','settings'];
@@ -32,7 +32,9 @@ function applySite(){
   if(tab.startsWith('x-')&&!ids.has(tab)||tab==='owner'&&!isOwner())tab='home'}
 function customView(){const t=siteCfg.tabs.find(x=>x.id===tab);return `<section class="section"><h2>${esc(t.name)}</h2><div class="panel xtext" dir="auto">${t.text?esc(t.text).replace(/https:\/\/[^\s<>"'،]+/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`):`<span class="muted">${T('قريبًا','Coming soon')}</span>`}</div></section>`}
 
-function isOwner(){const p=state.profile;if(!p||String(p.grade).replace(/\D/g,'')!==OWNER_GRADE)return false;let h=2166136261;for(const c of String(p.name).trim().toLowerCase())h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)===OWNER_HASH}
+const OWNER_CODE='8a394f0d50655ffb4b2f82a9a3645b6e0615b44cf0e1fd3c6967c80b8f762986',KEY_OK='hadafi-owner-ok';
+function isOwner(){return ownerName()&&ownGet(KEY_OK)===OWNER_CODE}
+function ownerName(){const p=state.profile;if(!p||String(p.grade).replace(/\D/g,'')!==OWNER_GRADE)return false;let h=2166136261;for(const c of String(p.name).trim().toLowerCase())h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)===OWNER_HASH}
 function ownerHome(){return isOwner()?`<button class="goex gown" data-go-owner><span>👑</span><div><b>${T('لوحة المالك','Owner panel')}</b><small>${T('عدّل الخانات وأسامي المواد للكل','Edit tabs and subject names for everyone')}</small></div></button>`:''}
 function ownerBadge(){return isOwner()?`<div class="ownb">👑 ${T('المالك','')} <bdi>the owner</bdi></div>`:''}
 function tabLabel(t){const b=TAB_IDS.includes(t.id)&&document.querySelector(`[data-tab="${t.id}"]`);return t.name||(b?b.dataset.base||b.textContent:'')}
@@ -68,3 +70,17 @@ function wireOwner(){
   all('[data-oadd]',()=>{if(d.tabs.filter(t=>t.id.startsWith('x-')).length>=10){toast(T('أقصى حد 10 خانات جديدة.','You can add up to 10 tabs.'));return}d.tabs.push({id:'x-'+Date.now().toString(36),name:T('خانة جديدة','New tab'),text:''});render();const n=[...document.querySelectorAll('[data-otab]')].pop();n.focus();n.select()});
   all('[data-okey]',()=>{const v=document.getElementById('okey').value.trim();if(!/^(github_pat_|ghp_)\w{20,}$/.test(v)){toast(T('الرمز مو صحيح. لازم يبدأ بـ github_pat_','This key does not look right. It starts with github_pat_'));return}ownSet(KEY_TOKEN,v);render();toast(T('انحفظ الرمز على جهازك.','Key saved on your device.'))});
   all('[data-okeydel]',()=>{ownSet(KEY_TOKEN,'');render()});all('[data-oundo]',()=>{siteDraft=null;render()});all('[data-opub]',ownerPublish)}
+
+// The owner's name and grade do not get in until the code is typed. Leaving the name asks for the code again next time.
+function ownerGate(){
+  if(!ownerName()){if(state.profile)ownSet(KEY_OK,'');return}
+  if(isOwner()||document.querySelector('.ogate'))return;
+  const m=document.createElement('div');m.className='modal ogate';
+  m.innerHTML=`<form class="box"><h2 style="margin-top:0">👑 ${T('رمز المالك','Owner code')}</h2><div class="muted">${T('هالاسم حق مالك الموقع. اكتب الرمز عشان تدخل.','This name belongs to the site owner. Type the code to get in.')}</div><div class="field" style="margin-top:12px"><label for="ocode">${T('الرمز','Code')}</label><input id="ocode" type="password" autocomplete="off" autocapitalize="off" dir="auto"></div><div class="ocerr" role="alert"></div><div class="row" style="margin-top:14px"><button type="submit">${T('ادخل','Enter')}</button><button type="button" class="ghost" data-x>${T('رجوع','Back')}</button></div></form>`;
+  const i=m.querySelector('input'),e=m.querySelector('.ocerr'),b=m.querySelector('[type=submit]');
+  m.querySelector('[data-x]').onclick=()=>{m.remove();state.profile=null;save();tab='home';render()};
+  m.querySelector('form').onsubmit=async ev=>{ev.preventDefault();if(!i.value.trim()||b.disabled)return;b.disabled=true;e.textContent='';let h='';
+    try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(i.value.trim().toLowerCase().replace(/\s+/g,' ')),'PBKDF2',false,['deriveBits']);h=[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('hadafikw-owner'),iterations:400000},k,256))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(x){}
+    b.disabled=false;if(h!==OWNER_CODE){e.textContent=T('الرمز غلط. حاول مرة ثانية.','Wrong code. Try again.');i.value='';i.focus();return}
+    ownSet(KEY_OK,h);m.remove();render()};
+  document.body.appendChild(m);i.focus()}
