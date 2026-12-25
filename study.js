@@ -213,17 +213,16 @@ async function sendLink(text,url){
 
 /* Result picture, story size (1080 x 1920) */
 async function drawCard(big,pc,title,l1,l2){
-  const F='"IBM Plex Sans Arabic",system-ui,sans-serif';try{await Promise.race([Promise.all([400,700].map(w=>document.fonts.load(w+' 60px "IBM Plex Sans Arabic"','هدفي 90%'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
-  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d'),G=x.createLinearGradient(0,0,1080,1920);G.addColorStop(0,'#5b4bdb');G.addColorStop(.6,'#35289c');G.addColorStop(1,'#14756c');x.fillStyle=G;x.fillRect(0,0,1080,1920);
-  x.fillStyle='#ffffff0d';for(const [a,b,r] of [[60,260,300],[1040,1660,420]]){x.beginPath();x.arc(a,b,r,0,7);x.fill()}
+  const F='"IBM Plex Sans Arabic",system-ui,sans-serif';try{await Promise.race([Promise.all(['400 60px "IBM Plex Sans Arabic"','700 60px "Alexandria"','900 60px "Alexandria"'].map(f=>document.fonts.load(f,'هدفي 90%'))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d'),D='"Alexandria",'+F;x.fillStyle='#0f4a3c';x.fillRect(0,0,1080,1920);
   x.textAlign='center';x.textBaseline='middle';
-  const t=(s,y,z,w,col,dir=T('rtl','ltr'))=>{x.direction=dir;x.fillStyle=col;do{x.font=`${w} ${z}px ${F}`;z-=4}while(x.measureText(s).width>940&&z>20);x.fillText(s,540,y)};
-  t(T('هدفي','Hadafi'),300,120,700,'#fff');t(title,430,56,400,'#ffffffdd');
-  x.lineWidth=58;x.lineCap='round';x.strokeStyle='#ffffff26';x.beginPath();x.arc(540,880,300,0,Math.PI*2);x.stroke();
-  if(pc>0){x.strokeStyle='#5ff0cb';x.beginPath();x.arc(540,880,300,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,pc/100));x.stroke()}
-  x.direction='ltr';x.fillStyle='#fff';x.font=`700 ${big.length>5?122:168}px ${F}`;x.fillText(big,540,890);
+  const t=(s,y,z,w,col,dir=T('rtl','ltr'),F=w>400?D:'"IBM Plex Sans Arabic",system-ui,sans-serif')=>{x.direction=dir;x.fillStyle=col;do{x.font=`${w} ${z}px ${F}`;z-=4}while(x.measureText(s).width>940&&z>20);x.fillText(s,540,y)};
+  t(T('هدفي','Hadafi'),280,130,900,'#ffd43b');t(title,455,56,400,'#ffffffdd');
+  x.lineWidth=58;x.lineCap='butt';x.strokeStyle='#ffffff26';x.beginPath();x.arc(540,880,300,0,Math.PI*2);x.stroke();
+  if(pc>0){x.strokeStyle='#ffd43b';x.beginPath();x.arc(540,880,300,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,pc/100));x.stroke()}
+  x.direction='ltr';x.fillStyle='#fff';x.font=`900 ${big.length>5?112:158}px ${D}`;x.fillText(big,540,890);
   t(l1,1330,74,700,'#fff');t(l2,1440,56,400,'#ffffffdd');
-  x.fillStyle='#ffffff26';x.beginPath();x.roundRect?x.roundRect(170,1590,740,130,40):x.rect(170,1590,740,130);x.fill();t('hadafikw.pages.dev',1657,62,700,'#fff','ltr');
+  x.fillStyle='#ffd43b';x.fillRect(0,1640,1080,280);t('hadafikw.pages.dev',1782,70,700,'#10201c','ltr');
   return new Promise(r=>c.toBlob(r,'image/png'))}
 async function resultCard(...a){
   const blob=await drawCard(...a);if(!blob){toast(T('ما قدرنا نسوي الصورة.','Could not make the picture.'));return}
