@@ -146,7 +146,7 @@ function liveTick(){
   if(d>0){if(el)el.textContent=clock(d+999)}
   else if(-d>=LIVE_LATE){if(!live.over){live.over=true;if(tab==='finals')render()}}
   else if(live.wait)startLive()}
-setInterval(liveTick,250);document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
 function liveView(){
   const l=live,d=l.at-Date.now(),box=(ic,h,body)=>`<section class="section"><div class="panel vsbox"><div class="vsic">${ic}</div><h2>${h}</h2><div class="muted">${kName(l.k)} · ${T(`${QUIZ_LEN} سؤال`,`${QUIZ_LEN} questions`)}</div>${body}<button class="ghost wide" data-live-no>${T(d>0?'إلغاء':'إغلاق',d>0?'Cancel':'Close')}</button></div></section>`;
   const who=l.host?T('تحدي مباشر','Live challenge'):T('تحدي مباشر من','A live challenge from')+` <bdi>${esc(l.n)}</bdi>`;

@@ -75,12 +75,12 @@ function wireOwner(){
 function ownerGate(){
   if(!ownerName()){if(state.profile)ownSet(KEY_OK,'');return}
   if(isOwner()||document.querySelector('.ogate'))return;
-  const m=document.createElement('div');m.className='modal ogate';
-  m.innerHTML=`<form class="box"><h2 style="margin-top:0">👑 ${T('رمز المالك','Owner code')}</h2><div class="muted">${T('هالاسم حق مالك الموقع. اكتب الرمز عشان تدخل.','This name belongs to the site owner. Type the code to get in.')}</div><div class="field" style="margin-top:12px"><label for="ocode">${T('الرمز','Code')}</label><input id="ocode" type="password" autocomplete="off" autocapitalize="off" dir="auto"></div><div class="ocerr" role="alert"></div><div class="row" style="margin-top:14px"><button type="submit">${T('ادخل','Enter')}</button><button type="button" class="ghost" data-x>${T('رجوع','Back')}</button></div></form>`;
+  const m=document.createElement('div');m.className='modal ogate fpage';
+  m.innerHTML=pageTop()+`<form class="box"><h2 style="margin-top:0">👑 ${T('رمز المالك','Owner code')}</h2><div class="muted">${T('هالاسم حق مالك الموقع. اكتب الرمز عشان تدخل.','This name belongs to the site owner. Type the code to get in.')}</div><div class="field" style="margin-top:12px"><label for="ocode">${T('الرمز','Code')}</label><input id="ocode" type="password" autocomplete="off" autocapitalize="off" dir="auto"></div><div class="ocerr" role="alert"></div><div class="row" style="margin-top:14px"><button type="submit">${T('ادخل','Enter')}</button><button type="button" class="ghost" data-x>${T('رجوع','Back')}</button></div></form>`;
   const i=m.querySelector('input'),e=m.querySelector('.ocerr'),b=m.querySelector('[type=submit]');
   m.querySelector('[data-x]').onclick=()=>{m.remove();state.profile=null;save();tab='home';render()};
   m.querySelector('form').onsubmit=async ev=>{ev.preventDefault();if(!i.value.trim()||b.disabled)return;b.disabled=true;e.textContent='';let h='';
     try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(i.value.trim().toLowerCase().replace(/\s+/g,' ')),'PBKDF2',false,['deriveBits']);h=[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('hadafikw-owner'),iterations:400000},k,256))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(x){}
     b.disabled=false;if(h!==OWNER_CODE){e.textContent=T('الرمز غلط. حاول مرة ثانية.','Wrong code. Try again.');i.value='';i.focus();return}
-    ownSet(KEY_OK,h);m.remove();render()};
+    ownSet(KEY_OK,h);m.remove();render();scrollTo(0,0)};
   document.body.appendChild(m);i.focus()}
