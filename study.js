@@ -1,4 +1,8 @@
 // Study features: exam countdown, study plan, daily streak, mistakes, badges, challenges and the result picture.
+// Paused at the owner's request: the Final, Study and Explain tabs, the poem, challenges and today's questions.
+// Everything is kept: set PAUSED to false to bring it all back (and put «مع مذكرات الفاينل» back in the page description).
+const PAUSED=true,PAUSED_TABS=['finals','study','explain'];
+function isPaused(id){return PAUSED&&PAUSED_TABS.includes(id)}
 // Loaded before the main script in index.html and uses its helpers (state, T, esc, render...). Everything is saved in state.more, on the device only.
 const SITE='https://hadafikw.github.io/';
 let vs=null; // challenge opened from a link: {k, q: question ids, n: name, s: score, t: total, r: true when it answers my challenge, m: my score}
@@ -32,7 +36,7 @@ function byIds(k,ids){const m=new Map(QUIZ[k].q.map(x=>[qid(x),x]));return[...ne
 /* Badges */
 const BADGES=[['perfect','🎯','أول 100%','First 100%','جاوب اختبار كامل صح','Get a full quiz right'],['week','🔥','أسبوع كامل','Full week','7 أيام ورا بعض','7 days in a row'],['win','⚔️','فوز بتحدي','Challenge won','اكسر نتيجة رفيجك','Beat a friend’s score'],['goal','📈','وصلت هدفك','Goal reached','كمّل موادك بمعدل هدفك','Finish with your goal average'],['all','📚','كل المواد','All subjects','اختبر نفسك بالمواد الست','Take a quiz in all six subjects'],['ninety','👑','عشرة فوق 90','Ten above 90','10 اختبارات بنسبة 90% وأكثر','10 quizzes at 90% or more']];
 function award(id){const m=more();if(m.badges[id])return;m.badges[id]=1;const b=BADGES.find(x=>x[0]===id);toast('🏅 '+T('وسام جديد: ','New badge: ')+T(b[2],b[3]))}
-function checkGoal(){const n=nums();if(plan().subjects.length&&n.remaining===0&&n.final>=state.target-1e-9&&!more().badges.goal){award('goal');save()}}
+function checkGoal(){if(PAUSED)return;const n=nums();if(plan().subjects.length&&n.remaining===0&&n.final>=state.target-1e-9&&!more().badges.goal){award('goal');save()}}
 
 /* Streak */
 function streakNow(){const s=more().streak,l=s.days[s.days.length-1];return l&&dayN(dayStr())-dayN(l)<=1?s.n:0}
@@ -128,7 +132,7 @@ function wireStudy(){
 const LIVE_LATE=10*60e3,LIVE_KEY='hadafi-live'; // a late friend can still join for 10 minutes
 let live=null; // {id, k, q: host's question ids, at: start time, n: host's name, host, wait: opened before the start}
 function keepLive(){try{live?sessionStorage.setItem(LIVE_KEY,JSON.stringify(live)):sessionStorage.removeItem(LIVE_KEY)}catch(e){}}
-function restoreLive(){try{const x=JSON.parse(sessionStorage.getItem(LIVE_KEY));if(x&&Object.hasOwn(QUIZ,x.k)&&byIds(x.k,x.q).length>=5&&Date.now()<x.at+LIVE_LATE){live=x;tab='finals';return}}catch(e){}live=null;keepLive()}
+function restoreLive(){if(PAUSED){live=null;return}try{const x=JSON.parse(sessionStorage.getItem(LIVE_KEY));if(x&&Object.hasOwn(QUIZ,x.k)&&byIds(x.k,x.q).length>=5&&Date.now()<x.at+LIVE_LATE){live=x;tab='finals';return}}catch(e){}live=null;keepLive()}
 function makeLive(k,min){
   const q=shuffled(QUIZ[k].q).slice(0,QUIZ_LEN).map(qid);
   live={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),k,q,at:Date.now()+min*60e3,n:myName(),host:true,wait:true};
@@ -162,6 +166,7 @@ function liveWin(me,him){const a=me.s/me.t,b=him.s/him.t;return Math.abs(a-b)>1e
 
 /* Challenges: the link carries the challenger's question ids, a first name and a score. Nothing is sent to a server. */
 function readChallenge(){
+  if(PAUSED){if(location.hash.startsWith('#vs=')){history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast(T('التحديات متوقفة حاليًا.','Challenges are paused for now.')))}return false}
   const h=location.hash;if(!h.startsWith('#vs='))return false;
   try{window.history.replaceState(null,'',location.pathname);
     const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(4).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),I=v=>Number.isInteger(v)&&v>=0;
