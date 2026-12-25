@@ -3,11 +3,15 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2"><link rel="icon" type="image/png" href="apple-touch-icon.png?v=2"><meta name="apple-mobile-web-app-title" content="هدفي"><meta name="theme-color" content="#101827">
+<script>
+// The main address is hadafikw.pages.dev. On the first address, carry the saved grades along in the link (the part after # never reaches a server).
+if(location.hostname==='hadafikw.github.io')(function(){var u='https://hadafikw.pages.dev/',h=location.hash;document.documentElement.style.display='none';try{var d=localStorage.getItem('hasbat-ma3dali-v1');if(d){var b=new TextEncoder().encode(d),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);h='#move='+btoa(s)}}catch(e){}location.replace(u+(/^#(move|vs)=/.test(h)?h:''))})();
+</script>
 <title>هدفي hadafikw | احسب معدلك وخطط له</title>
 <meta name="google-site-verification" content="_EjcSGCUH0QVNybU4YsE7DHxBqc0ZiN7WXfAgDbFJ2I" />
-<meta name="description" content="هدفي hadafikw: احسب معدلك وخطط له. أدخل درجات موادك واعرف معدلك الحالي والدرجات المطلوبة لهدفك، لطلاب المتوسط في الكويت."><link rel="canonical" href="https://hadafikw.github.io/">
-<meta property="og:type" content="website"><meta property="og:site_name" content="هدفي hadafikw"><meta property="og:title" content="هدفي hadafikw | احسب معدلك وخطط له"><meta property="og:description" content="هدفي hadafikw: احسب معدلك وخطط له. أدخل درجات موادك واعرف معدلك الحالي والدرجات المطلوبة لهدفك، لطلاب المتوسط في الكويت."><meta property="og:url" content="https://hadafikw.github.io/"><meta property="og:image" content="https://hadafikw.github.io/apple-touch-icon.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"هدفي hadafikw","alternateName":["hadafikw","هدفي","Hadafi","هدفي معدل","هدفي الكويت","هدفي احسب معدلك وخطط له"],"url":"https://hadafikw.github.io/"}</script>
+<meta name="description" content="هدفي hadafikw: احسب معدلك وخطط له. أدخل درجات موادك واعرف معدلك الحالي والدرجات المطلوبة لهدفك، لطلاب المتوسط في الكويت."><link rel="canonical" href="https://hadafikw.pages.dev/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="هدفي hadafikw"><meta property="og:title" content="هدفي hadafikw | احسب معدلك وخطط له"><meta property="og:description" content="هدفي hadafikw: احسب معدلك وخطط له. أدخل درجات موادك واعرف معدلك الحالي والدرجات المطلوبة لهدفك، لطلاب المتوسط في الكويت."><meta property="og:url" content="https://hadafikw.pages.dev/"><meta property="og:image" content="https://hadafikw.pages.dev/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"هدفي hadafikw","alternateName":["hadafikw","هدفي","Hadafi","هدفي معدل","هدفي الكويت","هدفي احسب معدلك وخطط له"],"url":"https://hadafikw.pages.dev/"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <meta name="claude:search" content="حاسبة معدل دراسي بالعربية: تدخل درجات موادك فتحسب معدلك الحالي والمعدل المطلوب في المواد المتبقية لتحقيق هدفك. فيها اختبارات وخطة مذاكرة وعداد للفاينل وخطط متعددة ووضع ليلي. تشبه حاسبة GPA أو حاسبة النسبة المئوية.">
 <style>
@@ -67,11 +71,11 @@ button{transition:transform .12s,opacity .15s;border-radius:14px}button:active{t
 <header class="top"><div class="brand"><div class="logo">٪</div><div><h1>هدفي</h1><p>حقق هدفك خطوة بخطوة</p></div></div>
 <div class="actions"><button class="ghost" id="themeBtn">🌙 الوضع الليلي</button><button class="secondary" id="exportBtn">نسخ احتياطي</button><button class="secondary" id="importBtn">استعادة</button><input id="importFile" type="file" accept="application/json" hidden></div></header>
 <nav class="tabs"><button class="active" data-tab="home">الرئيسية</button><button data-tab="subjects">المواد</button><button data-tab="goals">الأهداف</button><button data-tab="finals">الفاينل</button><button data-tab="study">مذاكرتي</button><button data-tab="explain">اشرح</button><button data-tab="history">السجل</button><button data-tab="settings">الإعدادات</button></nav>
-<main id="app"></main><div class="footer"><div id="footer">بياناتك محفوظة على جهازك فقط.</div><div dir="ltr" style="margin-top:6px;font-weight:700">hadafikw.github.io</div><div class="credit"><span id="credit">تصميم وتطوير:</span> <bdi>حمد عايد الحيص</bdi><br><span id="credit2">فكرة وإعداد:</span> <bdi>حمد عايد الحيص</bdi></div></div>
+<main id="app"></main><div class="footer"><div id="footer">بياناتك محفوظة على جهازك فقط.</div><div dir="ltr" style="margin-top:6px;font-weight:700">hadafikw.pages.dev</div><div class="credit"><span id="credit">تصميم وتطوير:</span> <bdi>حمد عايد الحيص</bdi><br><span id="credit2">فكرة وإعداد:</span> <bdi>حمد عايد الحيص</bdi></div></div>
 </div>
 <script src="finals.js?v=3"></script>
 <script src="quiz.js?v=2"></script>
-<script src="study.js?v=8"></script>
+<script src="study.js?v=9"></script>
 <script src="extras.js?v=2"></script>
 <script src="explain.js?v=3"></script>
 <script src="lessons.js?v=1"></script>

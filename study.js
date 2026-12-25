@@ -4,7 +4,7 @@
 const PAUSED=true,PAUSED_TABS=['finals','study','explain'];
 function isPaused(id){return PAUSED&&PAUSED_TABS.includes(id)}
 // Loaded before the main script in index.html and uses its helpers (state, T, esc, render...). Everything is saved in state.more, on the device only.
-const SITE='https://hadafikw.github.io/';
+const SITE='https://hadafikw.pages.dev/';
 let vs=null; // challenge opened from a link: {k, q: question ids, n: name, s: score, t: total, r: true when it answers my challenge, m: my score}
 const okMore=new WeakSet();
 // The saved data can come from a backup file or an old link, so its shape is checked once before use.
@@ -223,7 +223,7 @@ async function drawCard(big,pc,title,l1,l2){
   if(pc>0){x.strokeStyle='#5ff0cb';x.beginPath();x.arc(540,880,300,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,pc/100));x.stroke()}
   x.direction='ltr';x.fillStyle='#fff';x.font=`700 ${big.length>5?122:168}px ${F}`;x.fillText(big,540,890);
   t(l1,1330,74,700,'#fff');t(l2,1440,56,400,'#ffffffdd');
-  x.fillStyle='#ffffff26';x.beginPath();x.roundRect?x.roundRect(170,1590,740,130,40):x.rect(170,1590,740,130);x.fill();t('hadafikw.github.io',1657,62,700,'#fff','ltr');
+  x.fillStyle='#ffffff26';x.beginPath();x.roundRect?x.roundRect(170,1590,740,130,40):x.rect(170,1590,740,130);x.fill();t('hadafikw.pages.dev',1657,62,700,'#fff','ltr');
   return new Promise(r=>c.toBlob(r,'image/png'))}
 async function resultCard(...a){
   const blob=await drawCard(...a);if(!blob){toast(T('ما قدرنا نسوي الصورة.','Could not make the picture.'));return}
