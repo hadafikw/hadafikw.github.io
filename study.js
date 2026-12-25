@@ -194,7 +194,7 @@ function challengeLink(){
   if(quiz.mode==='live')return packLink({L:2,id:quiz.live.id,k:quiz.k,n:x.n,s,t:x.t,c:quiz.secs});
   if(quiz.mode==='vs'){x.r=1;x.m=Math.min(x.t,Math.round(quiz.vs.s/quiz.vs.t*x.t))}
   return packLink(x)}
-function myName(){return (state.profile&&state.profile.name||'').trim().split(/\s+/)[0].slice(0,20)}
+function myName(){return isOwner()?T('المالك','Owner'):(state.profile&&state.profile.name||'').trim().split(/\s+/)[0].slice(0,20)}
 function packLink(x){
   let b='';for(const c of new TextEncoder().encode(JSON.stringify(x)))b+=String.fromCharCode(c);
   return SITE+'#vs='+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
