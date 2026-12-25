@@ -83,8 +83,8 @@ function editExams(){
 
 /* Home summary and the study tab */
 function studyMini(){
-  const c=coming()[0],n=streakNow(),q=typeof QUIZ!=='undefined'&&myGrade();
-  return `<section class="section mini"><button data-go-study class="mexam"><span>⏳</span><b>${c?(c[1]?days(c[1]):T('اليوم!','Today!')):T('عداد الفاينل','Exam countdown')}</b><small>${c?T('على اختبار ','until ')+tr(subOf(c[0])[1]):T('أضف مواعيدك','Add your dates')}</small></button>${q?`<button data-go-study class="mfire"><span>🔥</span><b>${n?days(n):T('أسئلة اليوم','Daily questions')}</b><small>${dailyDone()?T('خلصت اليوم 👏','Done today 👏'):n?T('كمّلها اليوم','Keep it going today'):T('ابدأ سلسلتك','Start your streak')}</small></button><button data-duel class="mduel"><span>⚔️</span><div><b>${T('تحدَّ ربعك','Challenge a friend')}</b><small>${T('حل 15 سؤال، وأرسل لهم التحدي','Answer 15 questions, then send the challenge')}</small></div></button>`:''}</section>`}
+  if(typeof QUIZ==='undefined'||!myGrade())return '';
+  return `<section class="section mini"><button data-duel class="mduel"><span>⚔️</span><div><b>${T('تحدَّ ربعك','Challenge a friend')}</b><small>${T('حل 15 سؤال، وأرسل لهم التحدي','Answer 15 questions, then send the challenge')}</small></div></button></section>`}
 function pickDuel(){
   const g=myGrade(),el=document.createElement('div');el.className='modal';
   el.innerHTML=`<div class="box"><h2 style="margin-top:0">⚔️ ${T('اختر مادة التحدي','Pick a subject')}</h2><div class="muted">${T('جاوب الأسئلة أول، وبعدها يطلع لك زر ترسل فيه التحدي.','Answer the questions first, then a button lets you send the challenge.')}</div><div class="fsubs" style="margin-top:14px">${FSUB.filter(x=>QUIZ[g+x[0]]).map(x=>`<button class="secondary" data-k="${g+x[0]}"><span>${x[2]}</span>${tr(x[1])}</button>`).join('')}</div><button class="ghost wide" data-n>${T('إلغاء','Cancel')}</button></div>`;
