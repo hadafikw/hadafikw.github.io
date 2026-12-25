@@ -12,6 +12,7 @@ function more(){
   for(const k in O(m.done))if(TASK_ID.test(k)&&day(m.done[k]))x.done[k]=m.done[k];
   if(typeof QUIZ!=='undefined')for(const k in O(m.wrong))if(Object.hasOwn(QUIZ,k))x.wrong[k]=A(m.wrong[k]).filter(v=>typeof v==='string'&&/^[a-z0-9]+$/.test(v));
   for(const b of BADGES)if(O(m.badges)[b[0]])x.badges[b[0]]=1;
+  x.live=A(m.live).filter(v=>v&&typeof v.id==='string'&&[v.s,v.t,v.c].every(n=>Number.isInteger(n)&&n>=0)&&v.t>0).map(v=>({id:v.id,s:v.s,t:v.t,c:v.c})).slice(-10);
   okMore.add(x);return state.more=x}
 
 /* Days: kept as local calendar dates, so a day ends at midnight on the student's own clock. */
@@ -45,7 +46,8 @@ function quizFinished(){
   const m=more(),z=quiz,ok=z.items.filter(x=>x.pick===x.right).length,pc=ok/z.items.length*100;
   for(const x of z.items){const w=new Set(m.wrong[x.k]||[]),id=qid(x.raw);x.pick===x.right?w.delete(id):w.add(id);m.wrong[x.k]=[...w]}
   if(z.mode==='daily')addDay();
-  if(!z.mode||z.mode==='vs'){const s=z.k.slice(1);m.subs[s]=1;if(z.k[0]===myGrade()&&coming().some(x=>x[0]===s))setDone(s+':quiz',true);
+  if(z.mode==='live'){z.secs=Math.max(1,Math.round((Date.now()-z.live.at)/1000));m.live=[...m.live.filter(x=>x.id!==z.live.id),{id:z.live.id,s:ok,t:z.items.length,c:z.secs}].slice(-10)}
+  if(!z.mode||z.mode==='vs'||z.mode==='live'){const s=z.k.slice(1);m.subs[s]=1;if(z.k[0]===myGrade()&&coming().some(x=>x[0]===s))setDone(s+':quiz',true);
     if(!z.again){if(ok===z.items.length)award('perfect');if(pc>=90&&++m.over90>=10)award('ninety')}
     if(FSUB.every(x=>m.subs[x[0]]))award('all')}
   if(z.mode==='vs'&&pc>z.vs.s/z.vs.t*100+1e-9)award('win');
@@ -84,11 +86,19 @@ function editExams(){
 /* Home summary and the study tab */
 function studyMini(){
   if(typeof QUIZ==='undefined'||!myGrade())return '';
-  return `<section class="section mini"><button data-duel class="mduel"><span>⚔️</span><div><b>${T('تحدَّ ربعك','Challenge a friend')}</b><small>${T('حل 15 سؤال، وأرسل لهم التحدي','Answer 15 questions, then send the challenge')}</small></div></button></section>`}
+  return `<section class="section mini"><button data-duel class="mduel"><span>⚔️</span><div><b>${T('تحدَّ ربعك','Challenge a friend')}</b><small>${T('فردي، أو مباشر بنفس الوقت','Solo, or live at the same time')}</small></div></button></section>`}
+// Step 1: solo (take the quiz, then send it) or live (send first, both start together). Step 2: the subject.
 function pickDuel(){
-  const g=myGrade(),el=document.createElement('div');el.className='modal';
-  el.innerHTML=`<div class="box"><h2 style="margin-top:0">⚔️ ${T('اختر مادة التحدي','Pick a subject')}</h2><div class="muted">${T('جاوب الأسئلة أول، وبعدها يطلع لك زر ترسل فيه التحدي.','Answer the questions first, then a button lets you send the challenge.')}</div><div class="fsubs" style="margin-top:14px">${FSUB.filter(x=>QUIZ[g+x[0]]).map(x=>`<button class="secondary" data-k="${g+x[0]}"><span>${x[2]}</span>${tr(x[1])}</button>`).join('')}</div><button class="ghost wide" data-n>${T('إلغاء','Cancel')}</button></div>`;
-  el.querySelector('[data-n]').onclick=()=>el.remove();el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{el.remove();startQuiz(b.dataset.k)});
+  const el=document.createElement('div');el.className='modal';
+  const opt=(m,i,t,d)=>`<button class="secondary dmode" data-m="${m}"><span>${i}</span><div><b>${t}</b><small>${d}</small></div></button>`;
+  el.innerHTML=`<div class="box"><h2 style="margin-top:0">⚔️ ${T('تحدَّ ربعك','Challenge a friend')}</h2>${opt('solo','👤',T('فردي','Solo'),T('تختبر نفسك أول، بعدها ترسل لخويك ويختبر نفسه.','Take the quiz first, then send it to your friend.'))}${opt('live','⚡',T('مباشر','Live'),T('ترسل لخويك، وتختبرون الاثنين بنفس الوقت.','Send it first, then both of you start at the same time.'))}<button class="ghost wide" data-n>${T('إلغاء','Cancel')}</button></div>`;
+  el.querySelector('[data-n]').onclick=()=>el.remove();el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{el.remove();pickSubject(b.dataset.m==='live')});
+  document.body.appendChild(el)}
+function pickSubject(isLive){
+  const g=myGrade(),el=document.createElement('div');el.className='modal';let min=3;
+  el.innerHTML=`<div class="box"><h2 style="margin-top:0">${isLive?'⚡ '+T('تحدي مباشر','Live challenge'):'👤 '+T('تحدي فردي','Solo challenge')}</h2>${isLive?`<div class="muted">${T('متى يبدأ؟ عط خويك وقت يفتح الرابط.','When does it start? Give your friend time to open the link.')}</div><div class="lmins">${[3,5,10].map(x=>`<button class="${x===min?'':'secondary'}" data-min="${x}" aria-pressed="${x===min}">${T(x===10?'10 دقايق':x+' دقايق',x+' min')}</button>`).join('')}</div>`:`<div class="muted">${T('جاوب الأسئلة أول، وبعدها يطلع لك زر ترسل فيه التحدي.','Answer the questions first, then a button lets you send the challenge.')}</div>`}<div class="muted" style="margin-top:14px">${T('اختر المادة','Pick a subject')}</div><div class="fsubs">${FSUB.filter(x=>QUIZ[g+x[0]]).map(x=>`<button class="secondary" data-k="${g+x[0]}"><span>${x[2]}</span>${tr(x[1])}</button>`).join('')}</div><button class="ghost wide" data-n>${T('إلغاء','Cancel')}</button></div>`;
+  el.querySelectorAll('[data-min]').forEach(b=>b.onclick=()=>{min=+b.dataset.min;el.querySelectorAll('[data-min]').forEach(x=>{x.className=x===b?'':'secondary';x.setAttribute('aria-pressed',x===b)})});
+  el.querySelector('[data-n]').onclick=()=>el.remove();el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{el.remove();isLive?makeLive(b.dataset.k,min):startQuiz(b.dataset.k)});
   document.body.appendChild(el)}
 function study(){
   const m=more(),ex=coming(),g=typeof QUIZ!=='undefined'&&myGrade(),t=dayN(dayStr()),n=streakNow();
@@ -110,15 +120,61 @@ function wireStudy(){
   all('[data-open]',d=>{const [s,p]=d.open.split(':'),k=myGrade()+s;if(p==='solve')window.open(`pdf/finals-${myGrade()}-${s}.pdf?v=5`,'_blank','noopener');else if(p==='quiz')startQuiz(k);else if(p==='last'&&byIds(k,more().wrong[k]||[]).length)startReview(k);else{fSub=s;fGrade=myGrade();quiz=null;go('finals')}});
   all('[data-vs-ok]',()=>{const v=vs;vs=null;launchQuiz(v.k,vsQuestions(v).map(x=>[x,v.k]),{mode:'vs',vs:v})});
   all('[data-vs-no]',()=>{vs=null;render()});all('[data-vs-new]',()=>{const k=vs.k;vs=null;startQuiz(k)});
-  all('[data-challenge]',()=>shareChallenge());
+  all('[data-challenge]',()=>shareChallenge());all('[data-live-send]',sendLive);all('[data-live-go]',startLive);all('[data-live-no]',()=>{live=null;keepLive();render()});
   all('[data-card]',()=>{const ok=quiz.items.filter(x=>x.pick===x.right).length,n=quiz.items.length;resultCard(Math.round(ok/n*100)+'%',ok/n*100,T('نتيجتي في اختبر نفسك','My quiz score'),kName(quiz.k),T(`${ok} صح من ${n}`,`${ok} right out of ${n}`))});
   all('[data-avgcard]',()=>{const n=nums();resultCard(fmt(n.current)+'%',n.current,T('معدلي الحالي','My current average'),T(`هدفي ${fmt(state.target)}%`,`My goal ${fmt(state.target)}%`),T(`${n.done.length} من ${plan().subjects.length} مواد مكتملة`,`${n.done.length} of ${plan().subjects.length} subjects completed`))})}
+
+/* Live challenge: the link carries the start time, so both phones count down to the same moment. There is no server, so each player sends their result as a link at the end. */
+const LIVE_LATE=10*60e3,LIVE_KEY='hadafi-live'; // a late friend can still join for 10 minutes
+let live=null; // {id, k, q: host's question ids, at: start time, n: host's name, host, wait: opened before the start}
+function keepLive(){try{live?sessionStorage.setItem(LIVE_KEY,JSON.stringify(live)):sessionStorage.removeItem(LIVE_KEY)}catch(e){}}
+function restoreLive(){try{const x=JSON.parse(sessionStorage.getItem(LIVE_KEY));if(x&&Object.hasOwn(QUIZ,x.k)&&byIds(x.k,x.q).length>=5&&Date.now()<x.at+LIVE_LATE){live=x;tab='finals';return}}catch(e){}live=null;keepLive()}
+function makeLive(k,min){
+  const q=shuffled(QUIZ[k].q).slice(0,QUIZ_LEN).map(qid);
+  live={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),k,q,at:Date.now()+min*60e3,n:myName(),host:true,wait:true};
+  keepLive();quiz=null;vs=null;tab='finals';render();scrollTo(0,0)}
+function startLive(){
+  const l=live;live=null;vs=null;keepLive();document.querySelectorAll('.modal').forEach(x=>x.remove());
+  const list=l.host?byIds(l.k,l.q).sort((a,b)=>(b[3]||0)-(a[3]||0)):vsQuestions(l);
+  launchQuiz(l.k,list.map(x=>[x,l.k]),{mode:'live',live:l})}
+const clock=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function liveTick(){
+  const el=document.querySelector('[data-clock]');
+  if(quiz&&quiz.mode==='live'&&!quiz.done&&el)el.textContent='⏱ '+clock(Date.now()-quiz.live.at);
+  if(!live||!state.profile)return;
+  const d=live.at-Date.now();
+  if(d>0){if(el)el.textContent=clock(d+999)}
+  else if(-d>=LIVE_LATE){if(!live.over){live.over=true;if(tab==='finals')render()}}
+  else if(live.wait)startLive()}
+setInterval(liveTick,250);document.addEventListener('visibilitychange',()=>{if(!document.hidden)liveTick()});
+function liveView(){
+  const l=live,d=l.at-Date.now(),box=(ic,h,body)=>`<section class="section"><div class="panel vsbox"><div class="vsic">${ic}</div><h2>${h}</h2><div class="muted">${kName(l.k)} · ${T(`${QUIZ_LEN} سؤال`,`${QUIZ_LEN} questions`)}</div>${body}<button class="ghost wide" data-live-no>${T(d>0?'إلغاء':'إغلاق',d>0?'Cancel':'Close')}</button></div></section>`;
+  const who=l.host?T('تحدي مباشر','Live challenge'):T('تحدي مباشر من','A live challenge from')+` <bdi>${esc(l.n)}</bdi>`;
+  if(-d>=LIVE_LATE)return box('⌛',T('انتهى وقت هالتحدي','This live challenge is over'),`<p>${T('سوّ تحدي جديد وأرسله لخويك.','Create a new one and send it to your friend.')}</p><button class="wide" data-duel>${T('تحدي جديد','New challenge')}</button>`);
+  if(d<=0)return box('⚡',who,`<p>${T('التحدي بدأ! ادخل بسرعة، الوقت يمشي.','It has started! Join now, the clock is running.')}</p><button class="wide" data-live-go>${T('ادخل الحين','Join now')}</button>`);
+  return box('⚡',who,`<p>${T('يبدأ عندكم الاثنين بعد','Starts for both of you in')}</p><strong class="vspc" dir="ltr" data-clock>${clock(d+999)}</strong>${l.host?`<button class="wide" data-live-send>${T('أرسل الرابط لخويك','Send the link to your friend')}</button>`:''}<p>${T('خل هالصفحة مفتوحة، والاختبار يبدأ بروحه. بعض الأسئلة مشتركة والباقي مختلف.','Keep this page open. The quiz starts by itself. Some questions are shared, the rest are different.')}</p>`)}
+function sendLive(){return sendLink(T(`⚡ تحدي مباشر في ${kName(live.k)}! نبدأ الاثنين بنفس الوقت، ادخل قبل لا يبدأ:`,`⚡ Live challenge in ${kName(live.k)}! We both start at the same time. Join before it starts:`),packLink({L:1,id:live.id,k:live.k,q:live.q,at:live.at,n:live.n}))}
+// Result link of a live challenge: compared with my own saved result. Same score: the faster one wins.
+function liveResultView(){
+  const me=vs.me,a=me?pct(me.s,me.t):0,b=pct(vs.s,vs.t),w=me?liveWin(me,vs):0;
+  return `<section class="section"><div class="panel vsbox"><div class="vsic">⚡</div><h2>${me?T('نتيجة التحدي المباشر','Live challenge result'):T('وصلت نتيجة','You got the result of')+` <bdi>${esc(vs.n)}</bdi>`}</h2><div class="muted">${kName(vs.k)}</div>${me?duel(a,b,vs.n)+`<div class="muted ltimes"><span>⏱ <bdi dir="ltr">${clock(me.c*1000)}</bdi></span><span>⏱ <bdi dir="ltr">${clock(vs.c*1000)}</bdi></span></div><p>${w>0?T('الفوز لك! 👑','You won! 👑'):w<0?T('هالمرة ما ضبطت، جرّب تحدي ثاني.','Not this time. Try another challenge.'):T('تعادل!','It’s a tie!')}${a===b&&w?' '+T('(نفس النتيجة، والأسرع يفوز)','(same score, the faster one wins)'):''}</p>`:`<p>${T('ما لقينا نتيجتك في هالتحدي على هالجهاز. خلص اختبارك أول، وبعدها افتح الرابط مرة ثانية.','We could not find your result for this challenge on this device. Finish your quiz first, then open the link again.')}</p>`}<button class="wide" data-duel>${T('تحدي جديد','New challenge')}</button><button class="ghost wide" data-vs-no>${T('إغلاق','Close')}</button></div></section>`}
+function liveWin(me,him){const a=me.s/me.t,b=him.s/him.t;return Math.abs(a-b)>1e-9?Math.sign(a-b):Math.sign(him.c-me.c)}
 
 /* Challenges: the link carries the challenger's question ids, a first name and a score. Nothing is sent to a server. */
 function readChallenge(){
   const h=location.hash;if(!h.startsWith('#vs='))return false;
   try{window.history.replaceState(null,'',location.pathname);
     const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(h.slice(4).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))),I=v=>Number.isInteger(v)&&v>=0;
+    if(x.L===1){
+      if(typeof x.k!=='string'||!Object.hasOwn(QUIZ,x.k)||!Array.isArray(x.q)||!I(x.at)||x.at>Date.now()+36e5||typeof x.id!=='string')throw 0;
+      const q=x.q.slice(0,QUIZ_LEN).map(String);if(byIds(x.k,q).length<5)throw 0;
+      if(!(live&&live.id===x.id&&live.host))live={id:x.id.slice(0,20),k:x.k,q,at:x.at,n:String(x.n||'').trim().slice(0,20)||T('رفيجك','Your friend'),host:false,wait:Date.now()<x.at};
+      keepLive();vs=null;quiz=null;tab='finals';return true}
+    if(x.L===2){
+      if(typeof x.k!=='string'||!Object.hasOwn(QUIZ,x.k)||!I(x.s)||!I(x.t)||x.t<1||x.t>QUIZ_LEN||x.s>x.t||!I(x.c)||typeof x.id!=='string')throw 0;
+      const me=more().live.find(y=>y.id===x.id);
+      vs={L:2,k:x.k,n:String(x.n||'').trim().slice(0,20)||T('رفيجك','Your friend'),s:x.s,t:x.t,c:x.c,me};
+      quiz=null;tab='finals';if(vs.me&&liveWin(vs.me,vs)>0){award('win');save()}return true}
     if(typeof x.k!=='string'||!Object.hasOwn(QUIZ,x.k)||!Array.isArray(x.q)||!I(x.s)||!I(x.t)||x.s>x.t||x.t<1||x.t>QUIZ_LEN||(x.r&&(!I(x.m)||x.m>x.t)))throw 0;
     const q=x.q.slice(0,QUIZ_LEN).map(String);if(byIds(x.k,q).length<5)throw 0;
     vs={k:x.k,q,n:String(x.n||'').trim().slice(0,20)||T('رفيجك','Your friend'),s:x.s,t:x.t,r:!!x.r,m:x.m};
@@ -130,15 +186,22 @@ function vsQuestions(v){const his=shuffled(byIds(v.k,v.q)),fresh=shuffled(QUIZ[v
 const pct=(a,b)=>Math.round(a/b*100);
 function duel(mine,his,name){return `<div class="duel"><div class="${mine>=his?'up':''}"><b>${T('أنت','You')}${mine>his?' 👑':''}</b><strong dir="ltr">${mine}%</strong></div><span>${T('ضد','vs')}</span><div class="${his>=mine?'up':''}"><b><bdi>${esc(name)}</bdi>${his>mine?' 👑':''}</b><strong dir="ltr">${his}%</strong></div></div>`}
 function vsView(){
+  if(vs.L===2)return liveResultView();
   if(vs.r){const a=pct(vs.m,vs.t),b=pct(vs.s,vs.t);return `<section class="section"><div class="panel vsbox"><div class="vsic">⚔️</div><h2>${T('وصل رد التحدي','Your challenge was answered')}</h2><div class="muted">${kName(vs.k)}</div>${duel(a,b,vs.n)}<p>${a>b?T('الفوز لك! 👑','You won! 👑'):a<b?T('هالمرة ما ضبطت، جرّب تحدي ثاني.','Not this time. Try another challenge.'):T('تعادل!','It’s a tie!')}</p><button class="wide" data-vs-new>${T('تحدي جديد','New challenge')}</button><button class="ghost wide" data-vs-no>${T('إغلاق','Close')}</button></div></section>`}
   return `<section class="section"><div class="panel vsbox"><div class="vsic">⚔️</div><h2>${T('تحدي من','A challenge from')} <bdi>${esc(vs.n)}</bdi></h2><div class="muted">${kName(vs.k)} · ${T(`${QUIZ_LEN} سؤال`,`${QUIZ_LEN} questions`)}</div><strong class="vspc" dir="ltr">${pct(vs.s,vs.t)}%</strong><p>${T('بعض الأسئلة نفسها والباقي مختلف. تقدر تكسرها؟','Some questions are the same, the rest are new. Can you beat it?')}</p><button class="wide" data-vs-ok>${T('اقبل التحدي','Accept')}</button><button class="ghost wide" data-vs-no>${T('مو الحين','Not now')}</button></div></section>`}
 function challengeLink(){
-  const s=quiz.items.filter(x=>x.pick===x.right).length,x={k:quiz.k,q:quiz.items.map(z=>qid(z.raw)),n:(state.profile&&state.profile.name||'').trim().split(/\s+/)[0].slice(0,20),s,t:quiz.items.length};
+  const s=quiz.items.filter(x=>x.pick===x.right).length,x={k:quiz.k,q:quiz.items.map(z=>qid(z.raw)),n:myName(),s,t:quiz.items.length};
+  if(quiz.mode==='live')return packLink({L:2,id:quiz.live.id,k:quiz.k,n:x.n,s,t:x.t,c:quiz.secs});
   if(quiz.mode==='vs'){x.r=1;x.m=Math.min(x.t,Math.round(quiz.vs.s/quiz.vs.t*x.t))}
+  return packLink(x)}
+function myName(){return (state.profile&&state.profile.name||'').trim().split(/\s+/)[0].slice(0,20)}
+function packLink(x){
   let b='';for(const c of new TextEncoder().encode(JSON.stringify(x)))b+=String.fromCharCode(c);
   return SITE+'#vs='+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function shareChallenge(){
-  const url=challengeLink(),pc=pct(quiz.items.filter(x=>x.pick===x.right).length,quiz.items.length),text=quiz.mode==='vs'?T(`رديت على تحديك في ${kName(quiz.k)} وجبت ${pc}%. شوف منو فاز:`,`I answered your challenge in ${kName(quiz.k)} with ${pc}%. See who won:`):T(`جبت ${pc}% في ${kName(quiz.k)}. تقدر تكسرها؟`,`I got ${pc}% in ${kName(quiz.k)}. Can you beat it?`);
+  const url=challengeLink(),pc=pct(quiz.items.filter(x=>x.pick===x.right).length,quiz.items.length),text=quiz.mode==='live'?T(`خلصت التحدي المباشر في ${kName(quiz.k)} وجبت ${pc}%. افتح الرابط وشوف منو فاز:`,`I finished our live challenge in ${kName(quiz.k)} with ${pc}%. Open it to see who won:`):quiz.mode==='vs'?T(`رديت على تحديك في ${kName(quiz.k)} وجبت ${pc}%. شوف منو فاز:`,`I answered your challenge in ${kName(quiz.k)} with ${pc}%. See who won:`):T(`جبت ${pc}% في ${kName(quiz.k)}. تقدر تكسرها؟`,`I got ${pc}% in ${kName(quiz.k)}. Can you beat it?`);
+  return sendLink(text,url)}
+async function sendLink(text,url){
   if(navigator.share){try{await navigator.share({text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast(T('تم نسخ الرابط، أرسله لرفيجك.','Link copied. Send it to your friend.'))}
   catch(e){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box"><p style="margin-top:0">${T('انسخ الرابط وأرسله لرفيجك:','Copy this link and send it:')}</p><textarea readonly></textarea><button data-x>${T('إغلاق','Close')}</button></div>`;m.querySelector('textarea').value=text+'\n'+url;m.querySelector('[data-x]').onclick=()=>m.remove();document.body.appendChild(m);m.querySelector('textarea').select()}}
