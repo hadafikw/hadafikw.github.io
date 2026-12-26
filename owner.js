@@ -35,13 +35,13 @@ function customView(){const t=siteCfg.tabs.find(x=>x.id===tab);return band(esc(t
 const OWNER_CODE='8a394f0d50655ffb4b2f82a9a3645b6e0615b44cf0e1fd3c6967c80b8f762986',KEY_OK='hadafi-owner-ok';
 function isOwner(){return ownerName()&&ownGet(KEY_OK)===OWNER_CODE}
 function ownerName(){const p=state.profile;if(!p||String(p.grade).replace(/\D/g,'')!==OWNER_GRADE)return false;let h=2166136261;for(const c of String(p.name).trim().toLowerCase())h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)===OWNER_HASH}
-function ownerHome(){return isOwner()?`<button class="goex gown" data-go-owner><span>👑</span><div><b>${T('لوحة المالك','Owner panel')}</b><small>${T('عدّل الخانات وأسامي المواد للكل','Edit tabs and subject names for everyone')}</small></div></button>`:''}
+function ownerHome(){return isOwner()?`<button class="goex gown" data-go-owner><span>👑</span><div><b>${T('لوحة المالك','Owner panel')}</b><small>${T('كم شخص دخل، وتعديل الخانات والمواد','Visitors, tabs and subject names')}</small></div></button>`:''}
 function ownerBadge(){return isOwner()?`<div class="ownb">👑 ${T('المالك','')} <bdi>the owner</bdi></div>`:''}
 function tabLabel(t){const b=TAB_IDS.includes(t.id)&&document.querySelector(`[data-tab="${t.id}"]`);return t.name||(b?b.dataset.base||b.textContent:'')}
 function ownerView(){
   const d=siteDraft=siteDraft||JSON.parse(JSON.stringify(siteCfg)),key=ownGet(KEY_TOKEN);
   return band(T('لوحة المالك','Owner panel'),T('عدّل اللي تبيه، وبعدها اضغط «انشر للكل».','Make your changes, then press “Publish for everyone”.'))+`<section class="section">
-<div class="panel"><h2>${T('الخانات','Tabs')}</h2>${d.tabs.map((t,i)=>{if(isPaused(t.id))return '';const own=t.id.startsWith('x-');return `<div class="otab${t.hidden?' off':''}"><div class="orow"><input data-otab="${i}" maxlength="20" aria-label="${T('اسم الخانة','Tab name')}" value="${esc(tabLabel(t))}"${t.hidden?' disabled':''}><button class="secondary" data-oup="${i}" aria-label="${T('قدّمها','Move earlier')}"${ownerPrev(d.tabs,i)<0?' disabled':''}>↑</button>${TAB_KEEP.includes(t.id)?`<span class="okeep">${T('أساسية','Fixed')}</span>`:`<button class="${t.hidden?'':'danger'}" data-odel="${i}">${t.hidden?T('رجّعها','Restore'):T('حذف','Delete')}</button>`}</div>${own?`<textarea data-otext="${i}" maxlength="5000" placeholder="${T('اكتب محتوى الخانة هنا','Write the tab content here')}">${esc(t.text)}</textarea>`:''}</div>`}).join('')}<button class="secondary wide" data-oadd>＋ ${T('أضف خانة','Add a tab')}</button></div>
+${visCard()}<div class="panel section"><h2>${T('الخانات','Tabs')}</h2>${d.tabs.map((t,i)=>{if(isPaused(t.id))return '';const own=t.id.startsWith('x-');return `<div class="otab${t.hidden?' off':''}"><div class="orow"><input data-otab="${i}" maxlength="20" aria-label="${T('اسم الخانة','Tab name')}" value="${esc(tabLabel(t))}"${t.hidden?' disabled':''}><button class="secondary" data-oup="${i}" aria-label="${T('قدّمها','Move earlier')}"${ownerPrev(d.tabs,i)<0?' disabled':''}>↑</button>${TAB_KEEP.includes(t.id)?`<span class="okeep">${T('أساسية','Fixed')}</span>`:`<button class="${t.hidden?'':'danger'}" data-odel="${i}">${t.hidden?T('رجّعها','Restore'):T('حذف','Delete')}</button>`}</div>${own?`<textarea data-otext="${i}" maxlength="5000" placeholder="${T('اكتب محتوى الخانة هنا','Write the tab content here')}">${esc(t.text)}</textarea>`:''}</div>`}).join('')}<button class="secondary wide" data-oadd>＋ ${T('أضف خانة','Add a tab')}</button></div>
 <div class="panel section"><h2>${T('أسامي المواد','Subject names')}</h2>${SITE_SUBJ.map(k=>`<div class="orow"><label for="os-${esc(k)}">${esc(k)}</label><input id="os-${esc(k)}" data-osub="${esc(k)}" maxlength="25" value="${esc(d.subjects[k]||k)}"></div>`).join('')}</div>
 <div class="panel section"><h2>🔑 ${T('رمز النشر','Publishing key')}</h2>${key?`<div class="muted">${T('الرمز محفوظ على هالجهاز بس.','The key is saved on this device only.')}</div><button class="ghost wide" data-okeydel>${T('احذف الرمز من هالجهاز','Remove the key from this device')}</button>`:`<div class="muted">${T('اكتب رمز النشر عشان تقدر تنشر.','Enter the publishing key to publish.')}</div><input id="okey" type="password" autocomplete="off" dir="ltr" aria-label="${T('رمز النشر','Publishing key')}"><button class="wide" data-okey>${T('احفظ الرمز','Save the key')}</button>`}</div>
 <div class="obar"><button data-opub></button><button class="ghost" data-oundo>${T('تراجع','Undo')}</button></div></section>`}
@@ -62,7 +62,7 @@ async function ownerPublish(){
   ownBusy=false;render();toast(msg)}
 function wireOwner(){
   const all=(s,f)=>document.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b.dataset)),d=siteDraft;
-  all('[data-go-owner]',()=>{tab='owner';render();scrollTo(0,0)});if(tab!=='owner'||!d)return;ownerBar();
+  all('[data-go-owner]',()=>{tab='owner';render();scrollTo(0,0);visLoad()});if(tab!=='owner'||!d)return;ownerBar();visDraw();
   document.querySelectorAll('[data-otab]').forEach(i=>i.oninput=()=>{const t=d.tabs[+i.dataset.otab],v=i.value.trim(),b=document.querySelector(`.tabs [data-tab="${t.id}"]`);t.name=b&&b.dataset.base===v?'':v;ownerBar()});
   document.querySelectorAll('[data-otext]').forEach(i=>i.oninput=()=>{d.tabs[+i.dataset.otext].text=i.value;ownerBar()});
   document.querySelectorAll('[data-osub]').forEach(i=>i.oninput=()=>{const k=i.dataset.osub,v=i.value.trim();if(v&&v!==k)d.subjects[k]=v;else delete d.subjects[k];ownerBar()});
@@ -74,7 +74,7 @@ function wireOwner(){
 
 // The owner's name and grade do not get in until the code is typed. Leaving the name asks for the code again next time.
 function ownerGate(){
-  if(!ownerName()){if(state.profile)ownSet(KEY_OK,'');return}
+  if(!ownerName()){if(state.profile){ownSet(KEY_OK,'');ownSet(KEY_VTOKEN,'')}return}
   if(isOwner()||document.querySelector('.ogate'))return;
   const m=document.createElement('div');m.className='modal ogate fpage';
   m.innerHTML=pageTop()+`<form class="box"><h2 style="margin-top:0">👑 ${T('رمز المالك','Owner code')}</h2><div class="muted">${T('هالاسم حق مالك الموقع. اكتب الرمز عشان تدخل.','This name belongs to the site owner. Type the code to get in.')}</div><div class="field" style="margin-top:12px"><label for="ocode">${T('الرمز','Code')}</label><input id="ocode" type="password" autocomplete="off" autocapitalize="off" dir="auto"></div><div class="ocerr" role="alert"></div><div class="row" style="margin-top:14px"><button type="submit">${T('ادخل','Enter')}</button><button type="button" class="ghost" data-x>${T('رجوع','Back')}</button></div></form>`;
@@ -83,5 +83,5 @@ function ownerGate(){
   m.querySelector('form').onsubmit=async ev=>{ev.preventDefault();if(!i.value.trim()||b.disabled)return;b.disabled=true;e.textContent='';let h='';
     try{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(i.value.trim().toLowerCase().replace(/\s+/g,' ')),'PBKDF2',false,['deriveBits']);h=[...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('hadafikw-owner'),iterations:400000},k,256))].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(x){}
     b.disabled=false;if(h!==OWNER_CODE){e.textContent=T('الرمز غلط. حاول مرة ثانية.','Wrong code. Try again.');i.value='';i.focus();return}
-    ownSet(KEY_OK,h);m.remove();render();scrollTo(0,0)};
+    ownSet(KEY_OK,h);try{ownSet(KEY_VTOKEN,await visToken(i.value))}catch(x){}m.remove();render();scrollTo(0,0)};
   document.body.appendChild(m);i.focus()}
