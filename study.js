@@ -36,7 +36,7 @@ function byIds(k,ids){const m=new Map(QUIZ[k].q.map(x=>[qid(x),x]));return[...ne
 /* Badges */
 const BADGES=[['perfect','🎯','أول 100%','First 100%','جاوب اختبار كامل صح','Get a full quiz right'],['week','🔥','أسبوع كامل','Full week','7 أيام ورا بعض','7 days in a row'],['win','⚔️','فوز بتحدي','Challenge won','اكسر نتيجة رفيجك','Beat a friend’s score'],['goal','📈','وصلت هدفك','Goal reached','كمّل موادك بمعدل هدفك','Finish with your goal average'],['all','📚','كل المواد','All subjects','اختبر نفسك بالمواد الست','Take a quiz in all six subjects'],['ninety','👑','عشرة فوق 90','Ten above 90','10 اختبارات بنسبة 90% وأكثر','10 quizzes at 90% or more']];
 function award(id){const m=more();if(m.badges[id])return;m.badges[id]=1;const b=BADGES.find(x=>x[0]===id);toast('🏅 '+T('وسام جديد: ','New badge: ')+T(b[2],b[3]))}
-function checkGoal(){if(PAUSED)return;const n=nums();if(plan().subjects.length&&n.remaining===0&&n.final>=state.target-1e-9&&!more().badges.goal){award('goal');save()}}
+function checkGoal(){if(PAUSED)return;const n=nums();if(plan().subjects.length&&n.remaining===0&&hasGoal()&&n.final>=state.target-1e-9&&!more().badges.goal){award('goal');save()}}
 
 /* Streak */
 function streakNow(){const s=more().streak,l=s.days[s.days.length-1];return l&&dayN(dayStr())-dayN(l)<=1?s.n:0}
@@ -126,7 +126,7 @@ function wireStudy(){
   all('[data-vs-no]',()=>{vs=null;render()});all('[data-vs-new]',()=>{const k=vs.k;vs=null;startQuiz(k)});
   all('[data-challenge]',()=>shareChallenge());all('[data-live-send]',sendLive);all('[data-live-go]',startLive);all('[data-live-no]',()=>{live=null;keepLive();render()});
   all('[data-card]',()=>{const ok=quiz.items.filter(x=>x.pick===x.right).length,n=quiz.items.length;resultCard(Math.round(ok/n*100)+'%',ok/n*100,T('نتيجتي في اختبر نفسك','My quiz score'),kName(quiz.k),T(`${ok} صح من ${n}`,`${ok} right out of ${n}`))});
-  all('[data-avgcard]',()=>{const n=nums();resultCard(fmt(n.current)+'%',n.current,T('معدلي الحالي','My current average'),T(`هدفي ${fmt(state.target)}%`,`My goal ${fmt(state.target)}%`),T(`${n.done.length} من ${plan().subjects.length} مواد مكتملة`,`${n.done.length} of ${plan().subjects.length} subjects completed`))})}
+  all('[data-avgcard]',()=>{const n=nums();const d=T(`${n.done.length} من ${plan().subjects.length} مواد مكتملة`,`${n.done.length} of ${plan().subjects.length} subjects completed`);resultCard(fmt(n.current)+'%',n.current,T('معدلي الحالي','My current average'),...(hasGoal()?[T(`هدفي ${fmt(state.target)}%`,`My goal ${fmt(state.target)}%`),d]:[d,'']))})}
 
 /* Live challenge: the link carries the start time, so both phones count down to the same moment. There is no server, so each player sends their result as a link at the end. */
 const LIVE_LATE=10*60e3,LIVE_KEY='hadafi-live'; // a late friend can still join for 10 minutes
