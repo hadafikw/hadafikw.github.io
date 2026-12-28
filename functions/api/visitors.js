@@ -18,6 +18,7 @@ export async function onRequestPost({request,env}){
   const c=/(?:^|;\s*)hv=([0-9a-f]{32})(?:;|$)/.exec(request.headers.get('cookie')||''),known=c&&c[1]!==x.id?await find(c[1]):null,mine=await find(x.id),old=known&&(known.banned||!mine)?known:mine,id=old?old.id:x.id;
   const keep={'set-cookie':`hv=${id}; Path=/; Max-Age=34560000; HttpOnly; Secure; SameSite=Lax`};
   if(old&&old.banned)return json({ok:true,id,banned:true},200,keep);
+  if(x.check===true)return json({ok:true,id,banned:false},200,keep);
   if(!old){const n=await env.DB.prepare('SELECT COUNT(*) AS n FROM visitors WHERE first>=?').bind(midnight(now)).first();if(n.n>=MAX_NEW_A_DAY)return json({ok:false},429)}
   await env.DB.prepare("INSERT INTO visitors(id,name,grade,first,last,visits) VALUES(?1,?2,?3,?4,?4,1) ON CONFLICT(id) DO UPDATE SET last=?4,visits=visits+?5,name=CASE WHEN ?2='' THEN name ELSE ?2 END,grade=CASE WHEN ?2='' THEN grade ELSE ?3 END").bind(id,name,name?grade:'',now,add).run();
   return json({ok:true,id,banned:false},200,keep)}

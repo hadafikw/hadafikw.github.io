@@ -1,7 +1,7 @@
 // Study features: exam countdown, study plan, daily streak, mistakes, badges, challenges and the result picture.
 // Paused at the owner's request: the Final, Study and Explain tabs, the poem, challenges and today's questions.
 // Everything is kept: set PAUSED to false to bring it all back (and put «مع مذكرات الفاينل» back in the page description).
-const PAUSED=true,PAUSED_TABS=['finals','study','explain'];
+const PAUSED=false,PAUSED_TABS=['finals','study','explain'];
 function isPaused(id){return PAUSED&&PAUSED_TABS.includes(id)}
 // Loaded before the main script in index.html and uses its helpers (state, T, esc, render...). Everything is saved in state.more, on the device only.
 const SITE='https://hadafikw.pages.dev/';

@@ -3,12 +3,12 @@
 const VIS_API='/api/visitors',VIS_HOSTS=['hadafikw.pages.dev','127.0.0.1'],KEY_VID='hadafi-visitor',KEY_TOLD='hadafi-told',KEY_VTOKEN='hadafi-owner-view',KEY_VSENT='hadafi-counted',KEY_BAN='hadafi-blocked';
 const visNote=()=>T('اسمك وصفك يوصلون لصاحب الموقع عشان يعرف منو يستخدمه. درجاتك تبقى على جهازك.','Your name and grade level are shared with the site owner, so they know who uses it. Your marks stay on your device.');
 const visTold=()=>ownSet(KEY_TOLD,'1');
-function visSend(){
+function visSend(force){
   if(!VIS_HOSTS.includes(location.hostname)||!state.profile||ownerName())return;
   let id=ownGet(KEY_VID);if(!/^[0-9a-f]{32}$/.test(id)){id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');ownSet(KEY_VID,id);if(ownGet(KEY_VID)!==id)return}
   const p=ownGet(KEY_TOLD)?{name:state.profile.name,grade:state.profile.grade}:{},sig=JSON.stringify(p);let was=null;try{was=sessionStorage.getItem(KEY_VSENT)}catch(e){}
-  if(visBusySend||was===sig&&Date.now()-visAsked<6e4)return;visBusySend=true;visAsked=Date.now(); // the page asks again when opened and at most once a minute, so a block reaches an open page too
-  fetch(VIS_API,{method:'POST',body:JSON.stringify({id,...p,again:was!==null})}).then(async r=>{const x=await r.json();if(!r.ok||!x.ok)throw 0;try{sessionStorage.setItem(KEY_VSENT,sig)}catch(e){}if(/^[0-9a-f]{32}$/.test(x.id))ownSet(KEY_VID,x.id);visBusySend=false;visBan(x.banned===true)}).catch(()=>{visBusySend=false})}
+  if(visBusySend||!force&&was===sig&&Date.now()-visAsked<6e4)return;visBusySend=true;visAsked=Date.now(); // the page asks again when opened and at most once a minute, so a block reaches an open page too
+  fetch(VIS_API,{method:'POST',body:JSON.stringify({id,...p,again:was!==null,check:!!force})}).then(async r=>{const x=await r.json();if(!r.ok||!x.ok)throw 0;try{sessionStorage.setItem(KEY_VSENT,sig)}catch(e){}if(/^[0-9a-f]{32}$/.test(x.id))ownSet(KEY_VID,x.id);visBusySend=false;visBan(x.banned===true)}).catch(()=>{visBusySend=false})}
 let visAsked=0,visBusySend=false;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&typeof state!=='undefined')visSend()});
 // A blocked person sees this page only. Their marks stay on their device and come back if the owner lets them in again.
@@ -41,3 +41,6 @@ function visDraw(){
   m.querySelectorAll('[data-vban]').forEach(b=>b.onclick=async()=>ownGet(KEY_TOKEN)?ask(T(`تحظر ${who(b.dataset.vban)}؟ ما راح يقدر يدخل الموقع.`,`Block ${who(b.dataset.vban)}? They will not be able to use the site.`),async()=>{if(await visKey())set(b.dataset.vban,true)}):visKey());
   m.querySelectorAll('[data-vfree]').forEach(b=>b.onclick=()=>set(b.dataset.vfree,false));
   m.querySelectorAll('[data-vdel]').forEach(b=>b.onclick=()=>ask(T('تشيل هالاسم من القائمة؟ العدد ما ينقص.','Remove this name from the list? The count stays the same.'),async()=>{try{const r=await fetch(VIS_API+'?id='+b.dataset.vdel,{method:'DELETE',headers:{'x-owner':ownGet(KEY_VTOKEN)}});if(!r.ok)throw 0;visLoad()}catch(e){toast(T('ما قدرنا نشيله. حاول مرة ثانية.','Could not remove it. Try again.'))}}))}
+
+// Checks for blocks every 20 seconds, so a blocked person is stopped even while the app is open. A check never counts as a visit.
+setInterval(()=>visSend(true),2e4);
